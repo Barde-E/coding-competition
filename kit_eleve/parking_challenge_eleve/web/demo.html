@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parking Challenge — démo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body style="--name-w: 240px">
+<header class="topbar">
+  <div class="brand">🚗 Parking Challenge</div>
+  <div class="info" id="phase"></div>
+  <div class="tabs" id="rues"><button class="btn" data-rue="1">Rue 1</button><button class="btn" data-rue="2">Rue 2</button><button class="btn" data-rue="3">Rue 3</button></div>
+  <div class="spacer"></div>
+  <button class="btn primary" id="replay">↺ Rejouer</button>
+</header>
+<main class="stage"><div id="street"></div></main>
+<script type="module" src="js/demo.js"></script>
+</body>
+</html>
