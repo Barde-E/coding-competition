@@ -1,0 +1,9 @@
+# Caches
+__pycache__/
+.DS_Store
+
+# Données des élèves (prénoms, fichiers rendus, résultats) : à garder hors du dépôt
+soumissions/phase*/*
+!soumissions/phase*/.gitkeep
+resultats/
+resultats_essai/
