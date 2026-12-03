@@ -1,5 +1,5 @@
 // Le spectacle au projecteur.
-//   Phase : titre -> pour chaque round : chaque groupe roule -> la rue est dévoilée -> classement.
+//   Niveau : titre -> pour chaque round : chaque groupe roule -> la rue est dévoilée -> classement.
 //   Final : podium (3e, 2e, 1re) -> classement complet.
 import { Clock, spaceKey } from './clock.js';
 import { CAR_COLORS, carSVG, esc, initials } from './cars.js';
@@ -12,7 +12,7 @@ import { startSnow } from './snow.js';
 import { StreetView } from './street.js';
 
 const clock = new Clock();
-const snow = startSnow();
+let snow = { show() {} };
 const stage = document.getElementById('stage');
 const info = document.getElementById('info');
 const groupName = (g) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[g] || `G${g + 1}`;
@@ -38,7 +38,7 @@ async function button(label, where = stage) {
 
 async function title() {
   snow.show(true);
-  stage.innerHTML = `<div class="overlay"><div class="card"><div class="kicker">Forward-Only Parking Challenge</div>
+  stage.innerHTML = `<div class="overlay"><div class="card"><div class="kicker">${esc(T.event.challenge)}</div>
     <h1>${esc(T.title)}</h1><p class="sub">${esc(T.subtitle)}</p></div></div>`;
   info.textContent = T.title;
   await button('Départ ▶', stage.querySelector('.card'));
@@ -50,7 +50,7 @@ async function race(r, g) {
   const several = round.groups.length > 1;
   const lanes = ids.map((id, i) => ({ id, name: names.get(id), color: CAR_COLORS[i % CAR_COLORS.length] }));
   snow.show(false);
-  info.textContent = `Phase ${T.phase} · Round ${r + 1}/${T.rounds.length}${several ? ` · Groupe ${groupName(g)}` : ''}`;
+  info.textContent = `Niveau ${T.level} · Round ${r + 1}/${T.rounds.length}${several ? ` · Groupe ${groupName(g)}` : ''}`;
   stage.innerHTML = '<div></div>';
   let view;
   if (T.shared) {
@@ -74,7 +74,7 @@ async function race(r, g) {
   }
 
   stage.insertAdjacentHTML('beforeend', `<div class="overlay dim"><div class="card">
-    <div class="kicker">Phase ${T.phase} · Round ${r + 1}/${T.rounds.length}</div><h1>${several ? `Groupe ${groupName(g)}` : 'C\'est parti !'}</h1>
+    <div class="kicker">Niveau ${T.level} · Round ${r + 1}/${T.rounds.length}</div><h1>${several ? `Groupe ${groupName(g)}` : 'C\'est parti !'}</h1>
     <div class="names">${lanes.map((l) => `<span class="chip">${carSVG(l.color, initials(l.name))}${esc(l.name)}</span>`).join('')}</div>
     <div class="countdown"></div></div></div>`);
   await clock.wait(1500);
@@ -106,11 +106,13 @@ async function board(r) {
   const round = T.rounds[r];
   const last = r === T.rounds.length - 1;
   snow.show(true);
-  info.textContent = `Phase ${T.phase} · Round ${r + 1}/${T.rounds.length}`;
+  info.textContent = `Niveau ${T.level} · Round ${r + 1}/${T.rounds.length}`;
+  // Ce classement est montré : le classement final comptera ce niveau jusqu'à ce round.
+  fetch(`/api/progression?round=${r + 1}`).catch(() => {});
   const prev = r === 0 ? T.players.map((p) => ({ id: p.id, points: 0, crashes: 0 })) : T.rounds[r - 1].standings;
   stage.innerHTML = '';
   await playLeaderboard(stage, {
-    title: last ? `Classement de la phase ${T.phase}` : `Round ${r + 1}/${T.rounds.length}`,
+    title: last ? `Classement du niveau ${T.level}` : `Round ${r + 1}/${T.rounds.length}`,
     names, prev, next: round.standings, gains: round.results, clock, final: last,
   });
   if (!last) await button(`Round ${r + 2}/${T.rounds.length} ▶`);
@@ -118,6 +120,9 @@ async function board(r) {
 
 async function main() {
   T = await (await fetch('/api/tournoi')).json();
+  document.title = T.event.title;
+  document.querySelector('.brand').textContent = T.event.title;
+  if (T.event.snow) snow = startSnow();
   names = new Map(T.players.map((p) => [p.id, p.name]));
   if (T.final) {
     info.textContent = 'Classement final';

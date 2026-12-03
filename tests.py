@@ -12,8 +12,8 @@ import unittest
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from tournoi import (HERE as ROOT, KIT, ConfigError, final_ranking, load_config,   # noqa: E402
-                     make_streets, run_phase, save_results, tenths)
+from tournoi import (HERE as ROOT, KIT, ConfigError, Tournament, final_ranking,  # noqa: E402
+                     load_config, make_streets, mark_played, run_level, save_results, tenths)
 from parking.check import check, find_student_file, render                        # noqa: E402
 from parking.demo import DEMO_STREETS, run_demo                                    # noqa: E402
 from parking.rules import (Decision, arguments, drive, normalize_decision,         # noqa: E402
@@ -102,7 +102,10 @@ class TestRules(unittest.TestCase):
 
     def test_standings_ties_share_rank(self):
         table = standings(["a", "b", "c", "d"], {"a": 5, "b": 9, "c": 5, "d": 1}, {"a": 1, "b": 0, "c": 0, "d": 0})
-        self.assertEqual([(r["id"], r["rank"]) for r in table], [("b", 1), ("c", 2), ("a", 2), ("d", 4)])
+        self.assertEqual([(r["id"], r["rank"]) for r in table], [("b", 1), ("c", 2), ("a", 2), ("d", 3)])
+        # trois premiers ex aequo : les suivants sont 2e et 3e (médailles d'argent et de bronze)
+        table = standings(list("abcde"), dict(a=9, b=9, c=9, d=5, e=1), dict.fromkeys("abcde", 0))
+        self.assertEqual([r["rank"] for r in table], [1, 1, 1, 2, 3])
 
     def test_split_groups(self):
         self.assertEqual([len(g) for g in split_groups(range(18), 8)], [6, 6, 6])
@@ -124,11 +127,11 @@ class TestRunner(unittest.TestCase):
     def run_one(self, body, visible=(True,), n=20, timeout=2.0):
         path = write_strategy(self.tmp.name, "s.py", body)
         with StrategyRunner(path, timeout=timeout, grace=0.3) as r:
-            return r.call("phase1", [list(visible), n])
+            return r.call("niveau1", [list(visible), n])
 
     def test_normal_call(self):
         out = self.run_one('''
-            def phase1(places_visibles, longueur_rue):
+            def niveau1(places_visibles, longueur_rue):
                 print("bonjour")
                 return "PARK" if places_visibles[-1] else "CONTINUE"
         ''')
@@ -137,28 +140,28 @@ class TestRunner(unittest.TestCase):
 
     def test_exception_with_line(self):
         out = self.run_one('''
-            def phase1(places_visibles, longueur_rue):
+            def niveau1(places_visibles, longueur_rue):
                 return places_visibles[10]
         ''')
         self.assertEqual((out.kind, out.exc_type, out.line), ("exception", "IndexError", 5))
 
     def test_timeout_killed_and_recovers(self):
         path = write_strategy(self.tmp.name, "s.py", '''
-            def phase1(places_visibles, longueur_rue):
+            def niveau1(places_visibles, longueur_rue):
                 while len(places_visibles) == 2:
                     pass
                 return "CONTINUE"
         ''')
         with StrategyRunner(path, timeout=0.5, grace=0.3) as r:
             t0 = time.time()
-            self.assertEqual(r.call("phase1", [[True, True], 20]).kind, "timeout")
+            self.assertEqual(r.call("niveau1", [[True, True], 20]).kind, "timeout")
             self.assertLess(time.time() - t0, 3)
-            self.assertTrue(r.call("phase1", [[True], 20]).ok)
+            self.assertTrue(r.call("niveau1", [[True], 20]).ok)
 
     def test_slow_answer_is_timeout(self):
         out = self.run_one('''
             import time
-            def phase1(places_visibles, longueur_rue):
+            def niveau1(places_visibles, longueur_rue):
                 time.sleep(0.6)
                 return "PARK"
         ''', timeout=0.4)
@@ -167,7 +170,7 @@ class TestRunner(unittest.TestCase):
     def test_stateless(self):
         path = write_strategy(self.tmp.name, "s.py", '''
             compteur = 0
-            def phase1(places_visibles, longueur_rue):
+            def niveau1(places_visibles, longueur_rue):
                 global compteur
                 compteur += 1
                 d = __builtins__
@@ -175,19 +178,19 @@ class TestRunner(unittest.TestCase):
                 return "PARK" if compteur >= 2 or d["memo"] >= 2 else "CONTINUE"
         ''')
         with StrategyRunner(path) as r:
-            answers = [r.call("phase1", [[True] * i, 20]).value["text"] for i in range(1, 5)]
+            answers = [r.call("niveau1", [[True] * i, 20]).value["text"] for i in range(1, 5)]
         self.assertEqual(answers, ["CONTINUE"] * 4)
 
     def test_random_reproducible(self):
         path = write_strategy(self.tmp.name, "s.py", '''
             import random
-            def phase1(places_visibles, longueur_rue):
+            def niveau1(places_visibles, longueur_rue):
                 return "PARK" if random.random() < 0.5 else "CONTINUE"
         ''')
         runs = []
         for _ in range(2):
             with StrategyRunner(path) as r:
-                runs.append([r.call("phase1", [[True] * i, 20]).value["text"] for i in range(1, 10)])
+                runs.append([r.call("niveau1", [[True] * i, 20]).value["text"] for i in range(1, 10)])
         self.assertEqual(runs[0], runs[1])
 
     def test_forbidden(self):
@@ -195,22 +198,22 @@ class TestRunner(unittest.TestCase):
                      'import os; os.system("echo hi")', 'import socket', 'import os; os.listdir("/")',
                      'input("?")', 'import turtle']:
             out = self.run_one(f'''
-                def phase1(places_visibles, longueur_rue):
+                def niveau1(places_visibles, longueur_rue):
                     {line}
                     return "PARK"
             ''')
             self.assertEqual(out.kind, "forbidden", line)
 
     def test_exit_crash_syntax_bool(self):
-        self.assertEqual(self.run_one('def phase1(v, n):\n    exit()\n').kind, "exit")
-        self.assertEqual(self.run_one('import os\ndef phase1(v, n):\n    os._exit(3)\n').kind, "crash")
-        out = self.run_one('def phase1(v, n)\n    return "PARK"\n')
+        self.assertEqual(self.run_one('def niveau1(v, n):\n    exit()\n').kind, "exit")
+        self.assertEqual(self.run_one('import os\ndef niveau1(v, n):\n    os._exit(3)\n').kind, "crash")
+        out = self.run_one('def niveau1(v, n)\n    return "PARK"\n')
         self.assertEqual((out.kind, out.extra["line"]), ("syntax", 3))
-        self.assertEqual(self.run_one('def phase1(v, n):\n    return True\n').value["type"], "bool")
+        self.assertEqual(self.run_one('def niveau1(v, n):\n    return True\n').value["type"], "bool")
 
     def test_car_on_street(self):
         path = write_strategy(self.tmp.name, "s.py", '''
-            def phase1(places_visibles, longueur_rue):
+            def niveau1(places_visibles, longueur_rue):
                 places_visibles.append(True)
                 if len(places_visibles) == 4:
                     raise ValueError("oups")
@@ -223,16 +226,16 @@ class TestRunner(unittest.TestCase):
         self.assertEqual((res["outcome"], res["slot"], res["label"]), ("error", 3, "ValueError"))
         self.assertEqual(res["message"], "ValueError ligne 7")
 
-    def test_phase3_gets_free_count_and_missing_function(self):
+    def test_niveau3_gets_free_count_and_missing_function(self):
         path = write_strategy(self.tmp.name, "s.py", '''
-            def phase3(places_visibles, longueur_rue, places_libres):
+            def niveau3(places_visibles, longueur_rue, places_libres):
                 return "PARK" if places_libres == 2 else "CONTINUE"
         ''')
         free = [True, False, True]
         with StrategyRunner(path) as r:
             self.assertEqual(drive(free, {"me": r.car(3, free)})["me"]["outcome"], "parked")
             res = drive(free, {"me": r.car(4, free)})["me"]
-        self.assertEqual((res["label"], res["message"]), ("Fonction absente", "fonction phase4 introuvable"))
+        self.assertEqual((res["label"], res["message"]), ("Fonction absente", "fonction niveau4 introuvable"))
 
 
 # ----------------------------------------------------------------------------
@@ -240,17 +243,17 @@ class TestRunner(unittest.TestCase):
 # ----------------------------------------------------------------------------
 
 GOOD = '''
-def phase1(places_visibles, longueur_rue):
+def niveau1(places_visibles, longueur_rue):
     return "PARK" if places_visibles[-1] else "CONTINUE"
 
-def phase2(places_visibles, longueur_rue):
-    return phase1(places_visibles, longueur_rue)
+def niveau2(places_visibles, longueur_rue):
+    return niveau1(places_visibles, longueur_rue)
 
-def phase3(places_visibles, longueur_rue, places_libres):
-    return phase1(places_visibles, longueur_rue)
+def niveau3(places_visibles, longueur_rue, places_libres):
+    return niveau1(places_visibles, longueur_rue)
 
-def phase4(places_visibles, longueur_rue):
-    return phase1(places_visibles, longueur_rue)
+def niveau4(places_visibles, longueur_rue):
+    return niveau1(places_visibles, longueur_rue)
 '''
 
 
@@ -276,27 +279,27 @@ class TestCheck(unittest.TestCase):
         self.assertTrue(check(ROOT / "corrige" / "strategie_corrige.py").ok)
 
     def test_syntax_error(self):
-        report = self.report("def phase1(v, n)\n    return 'PARK'\n")
-        self.assertEqual((report.problems[0].phase, report.problems[0].line), (None, 3))
+        report = self.report("def niveau1(v, n)\n    return 'PARK'\n")
+        self.assertEqual((report.problems[0].level, report.problems[0].line), (None, 3))
         self.assertIn("« : »", report.problems[0].message)
 
     def test_missing_or_wrong_function(self):
-        report = self.report(GOOD.replace("def phase3(places_visibles, longueur_rue, places_libres)",
-                                          "def phase3(places_visibles, longueur_rue)"))
-        self.assertEqual([p.phase for p in report.problems], [3])
+        report = self.report(GOOD.replace("def niveau3(places_visibles, longueur_rue, places_libres)",
+                                          "def niveau3(places_visibles, longueur_rue)"))
+        self.assertEqual([p.level for p in report.problems], [3])
         self.assertIn("3 paramètres", report.problems[0].message)
-        report = self.report(GOOD.replace("def phase4(", "def phase_4("))
-        self.assertIn("phase_4", report.problems[0].message)
-        self.assertTrue(report.phase_ok(1) and not report.phase_ok(4))
+        report = self.report(GOOD.replace("def niveau4(", "def niveau_4("))
+        self.assertIn("niveau_4", report.problems[0].message)
+        self.assertTrue(report.level_ok(1) and not report.level_ok(4))
 
     def test_errors_during_calls(self):
-        report = self.report(GOOD.replace('return phase1(places_visibles, longueur_rue)\n\ndef phase4',
-                                          'return places_visibles[places_libres]\n\ndef phase4'))
+        report = self.report(GOOD.replace('return niveau1(places_visibles, longueur_rue)\n\ndef niveau4',
+                                          'return places_visibles[places_libres]\n\ndef niveau4'))
         problem = report.problems[0]
-        self.assertEqual((problem.phase, problem.line), (3, 11))
+        self.assertEqual((problem.level, problem.line), (3, 11))
         self.assertIn("IndexError", problem.message)
         self.assertIn("places_libres =", problem.situation)
-        self.assertIn("❌ phase3", render(report, color=False))
+        self.assertIn("❌ niveau3", render(report, color=False))
         report = self.report(GOOD.replace('return "PARK" if places_visibles[-1] else "CONTINUE"',
                                           'if places_visibles[-1]:\n        return "PARK"'))
         self.assertIn("None", report.problems[0].message)
@@ -344,34 +347,34 @@ class TestCorrige(unittest.TestCase):
         """Première place libre où la fonction se gare, dans une rue entièrement libre."""
         return next(k for k in range(1, n + 1) if function([True] * k, n, *extra) == "PARK")
 
-    def test_phase1_is_optimal_threshold(self):
-        self.assertEqual(self.first_park(C["phase1"], 20), 15)
+    def test_niveau1_is_optimal_threshold(self):
+        self.assertEqual(self.first_park(C["niveau1"], 20), 15)
         for n, p in [(20, 0.3), (40, 0.3), (20, 0.8)]:
-            C["phase1"].__globals__["PROBA_PHASE_1"] = p
-            self.assertEqual(self.first_park(C["phase1"], n), best_threshold(n, p), (n, p))
-        C["phase1"].__globals__["PROBA_PHASE_1"] = 0.3
+            C["niveau1"].__globals__["PROBA_NIVEAU_1"] = p
+            self.assertEqual(self.first_park(C["niveau1"], n), best_threshold(n, p), (n, p))
+        C["niveau1"].__globals__["PROBA_NIVEAU_1"] = 0.3
 
-    def test_phase1_matches_closed_formula(self):
+    def test_niveau1_matches_closed_formula(self):
         p, n = 0.3, 20
         for place in range(1, n + 1):
             by_formula = (1 - p) ** (n - place) >= 1 / (1 + p * n)
-            self.assertEqual(C["phase1"]([True] * place, n) == "PARK", by_formula)
+            self.assertEqual(C["niveau1"]([True] * place, n) == "PARK", by_formula)
 
-    def test_phase2_estimate(self):
+    def test_niveau2_estimate(self):
         self.assertEqual(C["estimer_proba"]([True, False, False, False]), 0.25)
         self.assertEqual(C["estimer_proba"]([False] * 5), 0.2)
         self.assertEqual(C["estimer_proba"]([True] * 5), 0.9)
 
-    def test_phase3_and_4(self):
+    def test_niveau3_and_4(self):
         half = C["VOITURES"] // 2
         # 20 places libres : on se gare dès qu'il en reste moins de `half` devant
-        self.assertEqual(C["phase3"]([True] * (21 - half), 40, 20), "PARK")
-        self.assertEqual(C["phase3"]([True] * (20 - half), 40, 20), "CONTINUE")
-        self.assertEqual(C["phase3"]([True] * (20 - half) + [False], 40, 20), "CONTINUE")
-        # phase 4 : libres devant estimées par p * restantes
-        p, n = C["PROBA_PHASE_4"], 40
+        self.assertEqual(C["niveau3"]([True] * (21 - half), 40, 20), "PARK")
+        self.assertEqual(C["niveau3"]([True] * (20 - half), 40, 20), "CONTINUE")
+        self.assertEqual(C["niveau3"]([True] * (20 - half) + [False], 40, 20), "CONTINUE")
+        # niveau 4 : libres devant estimées par p * restantes
+        p, n = C["PROBA_NIVEAU_4"], 40
         expected = next(k for k in range(1, n + 1) if p * (n - k) < half)
-        self.assertEqual(self.first_park(C["phase4"], n), expected)
+        self.assertEqual(self.first_park(C["niveau4"], n), expected)
 
 
 # ----------------------------------------------------------------------------
@@ -381,23 +384,23 @@ class TestCorrige(unittest.TestCase):
 CONFIG = '''
 VOITURES_PAR_GROUPE = 2
 GRAINE = 7
-PHASE_1 = {"longueur": 10, "proba": 0.5, "rounds": 2}
-PHASE_2 = {"longueur": 10, "probas": [0.2, 0.9]}
-PHASE_3 = {"longueur": 12, "libres": (3, 5), "rounds": 2}
-PHASE_4 = {"longueur": 12, "proba": 0.4, "rounds": 2}
+NIVEAU_1 = {"longueur": 10, "proba": 0.5, "rounds": 2}
+NIVEAU_2 = {"longueur": 10, "probas": [0.2, 0.9]}
+NIVEAU_3 = {"longueur": 12, "libres": (3, 5), "rounds": 2}
+NIVEAU_4 = {"longueur": 12, "proba": 0.4, "rounds": 2}
 '''
 
 
 def strategy(rule3="v[-1]"):
     return f'''
-def phase1(v, n):
+def niveau1(v, n):
     return "PARK" if v[-1] else "CONTINUE"
-def phase2(v, n):
-    return phase1(v, n)
-def phase3(v, n, libres):
+def niveau2(v, n):
+    return niveau1(v, n)
+def niveau3(v, n, libres):
     return "PARK" if {rule3} else "CONTINUE"
-def phase4(v, n):
-    return phase1(v, n)
+def niveau4(v, n):
+    return niveau1(v, n)
 '''
 
 
@@ -430,7 +433,7 @@ class TestConfig(unittest.TestCase):
     def test_errors(self):
         for old, new in [('"proba": 0.5', '"proba": 5'), ('"probas": [0.2, 0.9]', '"probas": []'),
                          ('(3, 5)', '(6, 5)'), ('"longueur": 12, "proba"', '"proba"'),
-                         ("VOITURES_PAR_GROUPE = 2", "VOITURES_PAR_GROUPE = 50"), ("PHASE_4 =", "X =")]:
+                         ("VOITURES_PAR_GROUPE = 2", "VOITURES_PAR_GROUPE = 50"), ("NIVEAU_4 =", "X =")]:
             with self.assertRaises(ConfigError, msg=new):
                 self.config(CONFIG.replace(old, new))
         with self.assertRaises(ConfigError):
@@ -448,24 +451,24 @@ class TestTournament(unittest.TestCase):
         write_strategy(self.subs, "zoe.py", strategy(), "Zoé")
         write_strategy(self.subs, "adam.py", strategy("v[-1] and len(v) > 6"), "Adam")
         write_strategy(self.subs, "bug.py", strategy("v[99]"), "Bug")
-        write_strategy(self.subs, "nophase3.py", strategy().replace("def phase3", "def phase_3"), "Sans")
+        write_strategy(self.subs, "noniveau3.py", strategy().replace("def niveau3", "def niveau_3"), "Sans")
         write_strategy(self.subs, "_ignored.py", "x = ", "X")
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_solo_phase(self):
-        data, problems = run_phase(1, self.subs, self.config)
+    def test_solo_level(self):
+        data, problems = run_level(1, self.subs, self.config)
         self.assertEqual([p["name"] for p in data["players"]], ["Adam", "Bug", "Sans", "Zoé"])
         self.assertFalse(data["shared"])
         self.assertEqual(data["rounds"][0]["groups"], data["rounds"][1]["groups"])
         self.assertEqual(problems, [])
 
-    def test_shared_phase(self):
-        data, problems = run_phase(3, self.subs, self.config)
+    def test_shared_level(self):
+        data, problems = run_level(3, self.subs, self.config)
         self.assertTrue(data["shared"])
         self.assertEqual(len(data["players"]), 3)                          # « Sans » est exclu
-        self.assertTrue(any("nophase3.py (exclu)" in p for p in problems))
+        self.assertTrue(any("noniveau3.py (exclu)" in p for p in problems))
         self.assertTrue(any(p.startswith("❌ Bug") for p in problems))
         for rnd in data["rounds"]:
             self.assertEqual(sorted(sum(rnd["groups"], [])), sorted(rnd["results"]))
@@ -476,15 +479,51 @@ class TestTournament(unittest.TestCase):
 
     def test_save_and_final(self):
         results = Path(self.tmp.name) / "resultats"
-        for phase in (1, 3):
-            data, _ = run_phase(phase, self.subs, self.config)
-            save_results(data, results / f"phase{phase}.json")
+        for level in (1, 3):
+            data, _ = run_level(level, self.subs, self.config)
+            self.assertEqual(save_results(data, results / f"niveau{level}.json"), 0)
+            for r in (1, 2):                                   # le navigateur montre les 2 rounds
+                self.assertTrue(mark_played(results / f"niveau{level}.json", r))
+        self.assertFalse(mark_played(results / "niveau1.json", 2))          # déjà montré
+        self.assertFalse(mark_played(results / "niveau1.json", 9))          # n'existe pas
         final, problems = final_ranking(results)
-        self.assertEqual(final["phases"], [1, 3])
-        self.assertEqual(problems, ["⚠️  Sans : absent·e de la phase 3"])
+        self.assertEqual([k["level"] for k in final["levels"]], [1, 3])
+        self.assertEqual(problems, ["⚠️  Sans : absent·e du niveau 3"])
         totals = {final["players"][int(s["id"][1:]) - 1]["name"]: s for s in final["standings"]}
-        self.assertEqual(totals["Zoé"]["points"], sum(totals["Zoé"]["phases"].values()))
+        self.assertEqual(totals["Zoé"]["points"], sum(totals["Zoé"]["levels"].values()))
         self.assertEqual(final["standings"][0]["rank"], 1)
+        # relancer un niveau identique garde sa progression
+        data, _ = run_level(1, self.subs, self.config)
+        self.assertEqual(save_results(data, results / "niveau1.json"), 2)
+
+    def test_final_with_partial_levels(self):
+        results = Path(self.tmp.name) / "resultats"
+        rounds = {}
+        for level in (1, 2, 4):
+            data, _ = run_level(level, self.subs, self.config)
+            save_results(data, results / f"niveau{level}.json")
+            rounds[level] = data["rounds"]
+        mark_played(results / "niveau1.json", 2)               # niveau 1 : complet
+        mark_played(results / "niveau2.json", 1)               # niveau 2 : arrêté après le round 1
+        final, problems = final_ranking(results)               # niveau 4 : jamais montré ; 3 : absent
+        self.assertEqual(final["levels"], [{"level": 1, "played": 2, "total": 2},
+                                           {"level": 2, "played": 1, "total": 2}])
+        self.assertIn("ℹ️  Niveau 2 : arrêté après 1/2 rounds, compté tel quel", problems)
+        self.assertTrue(any("Niveau 4" in p and "jamais montré" in p for p in problems))
+        names = {p["id"]: p["name"] for p in data["players"]}
+        expected = {names[s["id"]]: s["points"] for s in rounds[1][1]["standings"]}
+        for s in rounds[2][0]["standings"]:                    # niveau 2 : seulement le round 1
+            expected[names[s["id"]]] += s["points"]
+        got = {final["players"][int(s["id"][1:]) - 1]["name"]: s["points"] for s in final["standings"]}
+        self.assertEqual(got, expected)
+        self.assertEqual(final_ranking(Path(self.tmp.name) / "vide")[0]["levels"], [])
+
+    def test_folders(self):
+        real, trial = Tournament(), Tournament(self.subs)
+        self.assertEqual(real.submissions(2), ROOT / "soumissions" / "niveau2")
+        self.assertEqual(real.results_file(2), ROOT / "resultats" / "niveau2.json")
+        self.assertEqual((trial.submissions(2), trial.results), (self.subs, ROOT / "resultats_essai"))
+        self.assertIn("4 fichiers", trial.summary(1))
 
 
 if __name__ == "__main__":

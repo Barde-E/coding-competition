@@ -46,7 +46,7 @@ canvas.snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; opaci
 .lb-row.bronze { border-color: rgba(214,146,90,.7); background: linear-gradient(90deg, rgba(214,146,90,.18), var(--panel) 60%); }
 canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
 
-/* ---------- rue partagée (phases 3-4) : places en haut, une voie par voiture ---------- */
+/* ---------- rue partagée (niveaux 3-4) : places en haut, une voie par voiture ---------- */
 .road .roadway .name-cell { display: flex; flex-direction: column; }
 .road .bay-label {
   height: var(--bay-h); display: flex; align-items: center; justify-content: flex-end; padding-right: 6px;
@@ -98,6 +98,8 @@ canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; 
   animation: pop-chip .6s cubic-bezier(.2,1.6,.4,1) both;
 }
 .step .winner small { display: block; font-size: .5em; color: var(--muted); font-weight: 800; }
+.step .winner.many { font-size: clamp(18px, 1.8vw, 30px); }
+.final-table th small { display: block; font-size: .7em; font-weight: 700; opacity: .8; }
 .final-page .tables { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; overflow: auto; }
 .final-table { border-collapse: separate; border-spacing: 0 5px; font-size: clamp(15px, 1.35vw, 22px); }
 .final-table th { color: var(--muted); font-weight: 800; padding: 0 14px; text-align: right; white-space: nowrap; }

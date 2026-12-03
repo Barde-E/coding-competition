@@ -1,4 +1,4 @@
-// Rue partagée (phases 3 et 4) : une seule rangée de places en haut,
+// Rue partagée (niveaux 3 et 4) : une seule rangée de places en haut,
 // une voie de circulation par voiture en dessous (séparées par des traitillés).
 import { animate } from './clock.js';
 import { boomSVG, carSVG, esc, initials, neighbourSVG } from './cars.js';
