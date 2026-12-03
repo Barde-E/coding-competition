@@ -29,7 +29,7 @@ class CallOutcome:
     ok: bool
     kind: str = ""                 # exception, forbidden, timeout, crash, exit, syntax, ...
     value: Dict[str, Any] = field(default_factory=dict)   # {"type", "shown", "text"?}
-    phase: str = ""                # "load" (code outside the function) or "call"
+    stage: str = ""                # "load" (code outside the function) or "call"
     exc_type: str = ""
     message: str = ""
     frames: List[Dict[str, Any]] = field(default_factory=list)
@@ -147,7 +147,7 @@ class StrategyRunner:
             return CallOutcome(ok=False, kind="crash", message="Le programme s'est arrêté brutalement.")
         data = json.loads(line)
         out = CallOutcome(ok=bool(data.get("ok")), kind=data.get("kind") or "",
-                          value=data.get("value") or {}, phase=data.get("phase", ""),
+                          value=data.get("value") or {}, stage=data.get("stage", ""),
                           exc_type=data.get("exc_type", ""), message=data.get("message", ""),
                           frames=data.get("frames") or [], elapsed=float(data.get("elapsed") or 0),
                           extra=data)
@@ -163,9 +163,9 @@ class StrategyRunner:
         """PRENOM et fonctions définies dans le fichier."""
         return self._request({"cmd": "inspect"})
 
-    def car(self, phase: int, free: List[bool]) -> Callable[[List[bool]], Decision]:
+    def car(self, level: int, free: List[bool]) -> Callable[[List[bool]], Decision]:
         """La voiture de cet élève pour une rue : places_visibles -> Decision (voir rules.drive)."""
-        return lambda visible: to_decision(self.call(function_name(phase), arguments(phase, visible, free)))
+        return lambda visible: to_decision(self.call(function_name(level), arguments(level, visible, free)))
 
 
 def to_decision(out: CallOutcome) -> Decision:

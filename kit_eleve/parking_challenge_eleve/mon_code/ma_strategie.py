@@ -1,10 +1,10 @@
 
 PRENOM = "Ton prénom ici"
 
-def phase1(places_visibles, longueur_rue):
+def niveau1(places_visibles, longueur_rue):
     # Stratégie prudente : se parquer à la première place libre
 
-    # soit true (libre) soit false (occupée)
+    # soit True (libre) soit False (occupée)
     place_actuelle = places_visibles[-1]
 
     if place_actuelle:
@@ -13,13 +13,13 @@ def phase1(places_visibles, longueur_rue):
         return "CONTINUE"
 
 
-def phase2(places_visibles, longueur_rue):
+def niveau2(places_visibles, longueur_rue):
     pass
 
 
-def phase3(places_visibles, longueur_rue, places_libres):
+def niveau3(places_visibles, longueur_rue, places_libres):
     pass
 
 
-def phase4(places_visibles, longueur_rue):
+def niveau4(places_visibles, longueur_rue):
     pass

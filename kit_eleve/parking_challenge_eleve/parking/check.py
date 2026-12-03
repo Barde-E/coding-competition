@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from .rules import PHASES, arguments, function_name, normalize_decision, parameters, parse_street
+from .rules import LEVELS, arguments, function_name, normalize_decision, parameters, parse_street
 from .runner import TIMEOUT, CallOutcome, StrategyRunner
 
 FOLDER = "mon_code"
@@ -25,14 +25,14 @@ TEST_STREETS = [parse_street(s) for s in (
 )]
 
 
-def signature(phase: int) -> str:
-    return f"def {function_name(phase)}({', '.join(parameters(phase))}):"
+def signature(level: int) -> str:
+    return f"def {function_name(level)}({', '.join(parameters(level))}):"
 
 
 @dataclass
 class Problem:
     message: str
-    phase: Optional[int] = None        # None = tout le fichier est concerné
+    level: Optional[int] = None        # None = tout le fichier est concerné
     line: Optional[int] = None
     code: str = ""
     caret: Optional[int] = None
@@ -44,14 +44,14 @@ class Report:
     name: str                                            # PRENOM (ou le nom du fichier)
     problems: List[Problem] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
-    phases: Sequence[int] = PHASES                       # phases vérifiées
+    levels: Sequence[int] = LEVELS                       # niveaux vérifiés
 
     @property
     def ok(self) -> bool:
         return not self.problems
 
-    def phase_ok(self, phase: int) -> bool:
-        return not any(p.phase in (None, phase) for p in self.problems)
+    def level_ok(self, level: int) -> bool:
+        return not any(p.level in (None, level) for p in self.problems)
 
 
 # ----------------------------------------------------------------------------
@@ -143,27 +143,27 @@ def explain_value(value: Dict) -> str:
     return f'La fonction renvoie {value.get("shown", "?")} au lieu de "PARK" ou "CONTINUE".'
 
 
-def situation(phase: int, visible: List[bool], free: List[bool]) -> str:
-    args = arguments(phase, visible, free)
+def situation(level: int, visible: List[bool], free: List[bool]) -> str:
+    args = arguments(level, visible, free)
     shown = ", ".join(str(v) for v in visible) if len(visible) <= 6 else \
         f"{visible[0]}, …, {visible[-1]}  ({len(visible)} éléments)"
     text = f"places_visibles = [{shown}], longueur_rue = {args[1]}"
-    return text + (f", places_libres = {args[2]}" if phase == 3 else "")
+    return text + (f", places_libres = {args[2]}" if level == 3 else "")
 
 
 # ----------------------------------------------------------------------------
 # Vérification
 # ----------------------------------------------------------------------------
 
-def check(path, phases: Sequence[int] = PHASES, try_calls: bool = True,
+def check(path, levels: Sequence[int] = LEVELS, try_calls: bool = True,
           timeout: float = TIMEOUT) -> Report:
-    """Vérifie le fichier : syntaxe, PRENOM, puis pour chaque phase la fonction phaseK.
+    """Vérifie le fichier : syntaxe, PRENOM, puis pour chaque niveau la fonction niveauK.
 
     try_calls=True appelle aussi chaque fonction sur les rues de test (tester.py).
     Le tournoi utilise try_calls=False : une erreur pendant la course se verra sur la voiture.
     """
     path = Path(path)
-    report = Report(name=path.stem, phases=phases)
+    report = Report(name=path.stem, levels=levels)
     if not path.read_bytes().strip():
         report.problems.append(Problem("Le fichier est vide (as-tu enregistré ?)."))
         return report
@@ -188,9 +188,9 @@ def check(path, phases: Sequence[int] = PHASES, try_calls: bool = True,
             report.problems.append(Problem(message, line=info.line, code=info.code))
             return report
         _check_name(report, info.extra)
-        for phase in phases:
-            if _check_signature(report, info.extra, phase) and try_calls:
-                _try_calls(report, runner, phase, info.extra.get("names", []))
+        for level in levels:
+            if _check_signature(report, info.extra, level) and try_calls:
+                _try_calls(report, runner, level, info.extra.get("names", []))
     return report
 
 
@@ -203,47 +203,47 @@ def _check_name(report: Report, info: Dict):
         report.name = " ".join(value["text"].split())[:20]
 
 
-def _check_signature(report: Report, info: Dict, phase: int) -> bool:
-    name, functions = function_name(phase), info.get("functions", {})
+def _check_signature(report: Report, info: Dict, level: int) -> bool:
+    name, functions = function_name(level), info.get("functions", {})
     target = functions.get(name)
     if target is None:
         close = difflib.get_close_matches(name, list(functions), n=1, cutoff=0.6)
-        hint = f" (tu as écrit « {close[0]} » ?)" if close else f" : ajoute {signature(phase)}"
-        report.problems.append(Problem(f"Fonction {name} introuvable" + hint, phase))
+        hint = f" (tu as écrit « {close[0]} » ?)" if close else f" : ajoute {signature(level)}"
+        report.problems.append(Problem(f"Fonction {name} introuvable" + hint, level))
         return False
     params = target.get("params")
     if not target.get("is_function"):
-        report.problems.append(Problem(f"{name} doit être une fonction : {signature(phase)}", phase))
+        report.problems.append(Problem(f"{name} doit être une fonction : {signature(level)}", level))
         return False
     if params is not None:
         positional = [p for p in params if p["kind"] in ("POSITIONAL_ONLY", "POSITIONAL_OR_KEYWORD")]
         required = [p for p in positional if not p["default"]]
         varargs = any(p["kind"] == "VAR_POSITIONAL" for p in params)
-        expected = len(parameters(phase))
+        expected = len(parameters(level))
         if len(required) > expected or (len(positional) < expected and not varargs):
             report.problems.append(Problem(
-                f"{name} doit avoir {expected} paramètres : {signature(phase)}", phase))
+                f"{name} doit avoir {expected} paramètres : {signature(level)}", level))
             return False
     return True
 
 
-def _try_calls(report: Report, runner: StrategyRunner, phase: int, names: List[str]):
+def _try_calls(report: Report, runner: StrategyRunner, level: int, names: List[str]):
     """Appelle la fonction sur chaque début de chaque rue de test ; s'arrête à la 1re erreur."""
     for free in TEST_STREETS:
         for slot in range(1, len(free) + 1):
             visible = free[:slot]
-            out = runner.call(function_name(phase), arguments(phase, visible, free))
-            where = situation(phase, visible, free)
+            out = runner.call(function_name(level), arguments(level, visible, free))
+            where = situation(level, visible, free)
             if out.ok and normalize_decision(out.value.get("text") if out.value.get("type") == "str" else None):
                 continue
             if out.ok:
-                problem = Problem(explain_value(out.value), phase, situation=where)
+                problem = Problem(explain_value(out.value), level, situation=where)
             elif out.kind == "timeout":
-                problem = Problem(f"Trop lente (plus de {TIMEOUT:g} s) : boucle infinie ?", phase, situation=where)
+                problem = Problem(f"Trop lente (plus de {TIMEOUT:g} s) : boucle infinie ?", level, situation=where)
             elif out.kind in ("exception", "forbidden", "exit"):
-                problem = Problem(explain_exception(out, names), phase, out.line, out.code, situation=where)
+                problem = Problem(explain_exception(out, names), level, out.line, out.code, situation=where)
             else:
-                problem = Problem("Le programme s'est arrêté brutalement.", phase, situation=where)
+                problem = Problem("Le programme s'est arrêté brutalement.", level, situation=where)
             report.problems.append(problem)
             return
 
@@ -273,15 +273,15 @@ def render(report: Report, color: Optional[bool] = None) -> str:
 
     lines: List[str] = []
     for problem in report.problems:
-        if problem.phase is None:
+        if problem.level is None:
             show(problem, "")
-    if not any(p.phase is None for p in report.problems):
-        for phase in report.phases:
-            problem = next((p for p in report.problems if p.phase == phase), None)
+    if not any(p.level is None for p in report.problems):
+        for level in report.levels:
+            problem = next((p for p in report.problems if p.level == level), None)
             if problem:
-                show(problem, f"{function_name(phase)} : ")
+                show(problem, f"{function_name(level)} : ")
             else:
-                lines.append(c("32", f"✅ {function_name(phase)}"))
+                lines.append(c("32", f"✅ {function_name(level)}"))
     for warning in report.warnings:
         lines.append(c("33", f"⚠️  {warning}"))
     return "\n".join(lines)

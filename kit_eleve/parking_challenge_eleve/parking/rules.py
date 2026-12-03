@@ -1,4 +1,4 @@
-"""Règles du jeu : les phases, les rues, une course, le classement.
+"""Règles du jeu : les niveaux, les rues, une course, le classement.
 
 Aucun code d'élève ici : chaque voiture est représentée par une fonction
 `decide(places_visibles) -> Decision` fournie par runner.py (ou par les tests).
@@ -10,37 +10,37 @@ import random
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
-PHASES = (1, 2, 3, 4)
+LEVELS = (1, 2, 3, 4)
 PARK, CONTINUE = "PARK", "CONTINUE"
 _ACCEPTED = {"PARK": PARK, "PARC": PARK, "PARQUE": PARK, "CONTINUE": CONTINUE, "CONTINUER": CONTINUE}
 
 
 # ----------------------------------------------------------------------------
-# Les 4 phases
+# Les 4 niveaux
 # ----------------------------------------------------------------------------
 
-def function_name(phase: int) -> str:
-    return f"phase{phase}"
+def function_name(level: int) -> str:
+    return f"niveau{level}"
 
 
-def parameters(phase: int) -> List[str]:
-    """Phase 3 : on donne en plus le nombre de places libres de la rue."""
+def parameters(level: int) -> List[str]:
+    """Niveau 3 : on donne en plus le nombre de places libres de la rue."""
     names = ["places_visibles", "longueur_rue"]
-    return names + ["places_libres"] if phase == 3 else names
+    return names + ["places_libres"] if level == 3 else names
 
 
-def arguments(phase: int, visible: List[bool], free: List[bool]) -> List[Any]:
+def arguments(level: int, visible: List[bool], free: List[bool]) -> List[Any]:
     """Les valeurs passées à la fonction de l'élève (dans l'ordre de parameters()).
 
     visible = les places déjà vues ; free = toute la rue (pour sa longueur et ses places libres).
     """
     args = [list(visible), len(free)]
-    return args + [sum(free)] if phase == 3 else args
+    return args + [sum(free)] if level == 3 else args
 
 
-def is_shared(phase: int) -> bool:
-    """Phases 3 et 4 : toutes les voitures d'un groupe partagent la même rue."""
-    return phase >= 3
+def is_shared(level: int) -> bool:
+    """Niveaux 3 et 4 : toutes les voitures d'un groupe partagent la même rue."""
+    return level >= 3
 
 
 # ----------------------------------------------------------------------------
@@ -87,7 +87,7 @@ def drive(free: List[bool], cars: Dict[str, Callable[[List[bool]], Decision]],
           rng: Optional[random.Random] = None) -> Dict[str, Dict[str, Any]]:
     """Fait rouler des voitures ensemble, place par place, dans la même rue.
 
-    Avec une seule voiture, c'est une course en solo (phases 1 et 2).
+    Avec une seule voiture, c'est une course en solo (niveaux 1 et 2).
     À chaque place, chaque voiture encore en route répond PARK ou CONTINUE :
       - PARK sur une place occupée : accident ;
       - plusieurs PARK sur la même place libre : tirage au sort, les perdantes
@@ -147,15 +147,17 @@ def standings(previous_order: Sequence[str], points: Dict[str, int],
               crashes: Dict[str, int]) -> List[Dict[str, Any]]:
     """Plus de points d'abord. Même nombre de points = même rang.
 
-    Entre ex aequo, l'ordre d'affichage est : moins d'accidents, puis l'ordre précédent.
+    Les rangs se suivent sans trou : avec trois premiers ex aequo, le suivant est 2e
+    (médaille d'argent), pas 4e. Entre ex aequo, l'ordre d'affichage est : moins
+    d'accidents, puis l'ordre précédent.
     """
     position = {pid: i for i, pid in enumerate(previous_order)}
     order = sorted(previous_order, key=lambda p: (-points[p], crashes[p], position[p]))
     rows: List[Dict[str, Any]] = []
     for i, pid in enumerate(order):
         tied = i > 0 and points[pid] == points[order[i - 1]]
-        rows.append({"id": pid, "points": points[pid], "crashes": crashes[pid],
-                     "rank": rows[-1]["rank"] if tied else i + 1})
+        rank = rows[-1]["rank"] + (0 if tied else 1) if rows else 1
+        rows.append({"id": pid, "points": points[pid], "crashes": crashes[pid], "rank": rank})
     return rows
 
 

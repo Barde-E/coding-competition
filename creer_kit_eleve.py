@@ -22,11 +22,11 @@ def warnings():
         config = load_config(KIT.parent.parent / "CONFIG_TOURNOI.py")
     except ConfigError as e:
         sys.exit(f"❌ {e}")
-    for phase, streets in DEMO_STREETS.items():
+    for level, streets in DEMO_STREETS.items():
         lengths = {len(s) for s in streets}
-        if lengths != {config[phase]["length"]}:
-            yield (f"Rues de démo de la phase {phase} : longueur {sorted(lengths)} au lieu de "
-                   f"{config[phase]['length']} (voir parking/demo.py dans le kit).")
+        if lengths != {config[level]["length"]}:
+            yield (f"Rues de démo du niveau {level} : longueur {sorted(lengths)} au lieu de "
+                   f"{config[level]['length']} (voir parking/demo.py dans le kit).")
     path, problem = find_student_file(KIT)
     if problem:
         yield problem

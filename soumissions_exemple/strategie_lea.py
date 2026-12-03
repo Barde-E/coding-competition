@@ -3,7 +3,7 @@ PRENOM = "Léa"
 compteur = 0
 
 
-def phase1(places_visibles, longueur_rue):
+def niveau1(places_visibles, longueur_rue):
     # Essaie de garder une mémoire entre les appels (ne marche pas : remise à zéro).
     global compteur
     compteur += 1
@@ -14,13 +14,13 @@ def phase1(places_visibles, longueur_rue):
     return "CONTINUE"
 
 
-def phase2(places_visibles, longueur_rue):
-    return phase1(places_visibles, longueur_rue)
+def niveau2(places_visibles, longueur_rue):
+    return niveau1(places_visibles, longueur_rue)
 
 
-def phase3(places_visibles, longueur_rue, places_libres):
-    return phase1(places_visibles, longueur_rue)
+def niveau3(places_visibles, longueur_rue, places_libres):
+    return niveau1(places_visibles, longueur_rue)
 
 
-def phase4(places_visibles, longueur_rue):
-    return phase1(places_visibles, longueur_rue)
+def niveau4(places_visibles, longueur_rue):
+    return niveau1(places_visibles, longueur_rue)

@@ -1,4 +1,4 @@
-// Rejoue une course solo déjà calculée (phases 1 et 2, et la démo) : une voie par voiture.
+// Rejoue une course solo déjà calculée (niveaux 1 et 2, et la démo) : une voie par voiture.
 //   cars: [{ id, result: {outcome, slot, points, label} }]   step: ms par place
 import { sfx } from './sounds.js';
 

@@ -1,4 +1,4 @@
-// Démo élève : sa voiture sur une des 3 rues fixes de la phase choisie dans tester.py (1 ou 2).
+// Démo élève : sa voiture sur une des 3 rues fixes du niveau choisi dans tester.py (1 ou 2).
 // « Rejouer » relance le code actuel du fichier (après l'avoir modifié et enregistré).
 import { Cancelled, Clock, spaceKey } from './clock.js';
 import { CAR_COLORS, esc } from './cars.js';
@@ -33,7 +33,7 @@ async function load() {
     box.innerHTML = `<div class="card problem"><pre>${esc(data.problem)}</pre><p>Puis clique sur ↺ Rejouer.</p></div>`;
     return;
   }
-  document.getElementById('phase').textContent = `Phase ${data.phase}`;
+  document.getElementById('niveau').textContent = `Niveau ${data.level}`;
   const { street, result } = data;
   const view = new StreetView(box, {
     n: street.free.length, color: street.color, laneHeight: 150,

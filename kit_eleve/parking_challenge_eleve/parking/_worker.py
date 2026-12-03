@@ -1,7 +1,7 @@
 """Sandbox worker: runs ONE student file in its own process.
 
 Started by runner.py as:  python -I -B _worker.py <student_file>
-* Commands: {"cmd": "call", "function": "phase1", "args": [...]}, {"cmd": "inspect"}, {"cmd": "quit"}.
+* Commands: {"cmd": "call", "function": "niveau1", "args": [...]}, {"cmd": "inspect"}, {"cmd": "quit"}.
 * JSON lines on private copies of stdin/stdout (the student's print() goes nowhere).
 * The file is re-executed in a fresh namespace at every call: no state survives.
 * An audit hook blocks processes, network, file writes, reading files outside
@@ -158,7 +158,7 @@ def main():
     def fresh_namespace():
         return {"__name__": MODULE_NAME, "__file__": path, "__builtins__": dict(base_builtins)}
 
-    def error(exc, phase, t0):
+    def error(exc, stage, t0):
         kind = ("forbidden" if isinstance(exc, Interdit)
                 else "exit" if isinstance(exc, SystemExit) else "exception")
         frames = [{"line": fr.lineno, "code": (fr.line or (lines[fr.lineno - 1] if 0 < (fr.lineno or 0) <= len(lines) else "")).strip()}
@@ -167,16 +167,16 @@ def main():
             message = str(exc)[:300]
         except Exception:
             message = ""
-        return {"ok": False, "kind": kind, "phase": phase, "exc_type": type(exc).__name__,
+        return {"ok": False, "kind": kind, "stage": stage, "exc_type": type(exc).__name__,
                 "message": message, "frames": frames[-3:], "elapsed": perf() - t0}
 
     def do_call(function, args):
         seed(f"{function}:{dumps(args)}")      # random reproductible : même situation, même tirage
-        t0, phase = perf(), "load"
+        t0, stage = perf(), "load"
         try:
             ns = fresh_namespace()
             exec(code, ns)
-            phase = "call"
+            stage = "call"
             func = ns.get(function)
             if func is None or not callable(func):
                 return {"ok": False, "kind": "missing_function" if func is None else "not_callable",
@@ -184,7 +184,7 @@ def main():
             value = func(*args)
             return {"ok": True, "value": _describe(value), "elapsed": perf() - t0}
         except BaseException as exc:      # noqa: BLE001 - we really want everything
-            return error(exc, phase, t0)
+            return error(exc, stage, t0)
 
     def do_inspect():
         t0 = perf()

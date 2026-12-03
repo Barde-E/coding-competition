@@ -17,11 +17,11 @@ except (AttributeError, ValueError):
     pass
 
 
-def ask_phase():
-    """Demande la phase à tester (1, 2, 3 ou 4)."""
+def ask_level():
+    """Demande le niveau à tester (1, 2, 3 ou 4)."""
     while True:
         try:
-            answer = input("\nQuelle phase veux-tu tester ? (1, 2, 3 ou 4) : ").strip()
+            answer = input("\nQuel niveau veux-tu tester ? (1, 2, 3 ou 4) : ").strip()
         except (EOFError, KeyboardInterrupt):
             sys.exit()
         if answer in ("1", "2", "3", "4"):
@@ -33,20 +33,20 @@ def main():
     path, problem = find_student_file(HERE)
     if problem:
         sys.exit(problem)
-    phase = ask_phase()
-    print(f"\n🔎 Vérification de phase{phase} dans {path.name}…\n", flush=True)
-    report = check(path, [phase])
+    level = ask_level()
+    print(f"\n🔎 Vérification de niveau{level} dans {path.name}…\n", flush=True)
+    report = check(path, [level])
     print(render(report) + "\n")
     if not report.ok:
         sys.exit("→ Corrige l'erreur, enregistre, puis relance tester.py.\n")
     print(f"🎉 Tout est bon{'' if report.warnings else ', ' + report.name} !")
-    if phase >= 3:
-        print(f"ℹ️  Pas de démo pour la phase {phase} : c'est une course à plusieurs voitures,\n"
+    if level >= 3:
+        print(f"ℹ️  Pas de démo pour le niveau {level} : c'est une course à plusieurs voitures,\n"
               "   elle se jouera en classe, sur le projecteur.\n")
         return
-    server = serve({"/api/demo": lambda query: run_demo(HERE, phase, query)}, "demo.html", 8765,
+    server = serve({"/api/demo": lambda query: run_demo(HERE, level, query)}, "demo.html", 8765,
                    "--sans-navigateur" not in sys.argv)
-    print(f"🚗 Démo de la phase {phase} : {server.url}demo.html   (Ctrl+C pour arrêter)", flush=True)
+    print(f"🚗 Démo du niveau {level} : {server.url}demo.html   (Ctrl+C pour arrêter)", flush=True)
     wait_forever(server)
 
 

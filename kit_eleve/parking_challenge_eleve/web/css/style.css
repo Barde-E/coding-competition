@@ -1,4 +1,4 @@
-/* Forward-Only Parking Challenge — styles communs (démo élève et tournoi) */
+/* Ça passe ou ça gare — styles communs (démo élève et tournoi) */
 :root {
   --bg: #0d1424;
   --panel: #18233d;
@@ -42,7 +42,7 @@ button { font: inherit; color: inherit; }
 .tabs { display: flex; gap: 6px; }
 .paused { position: fixed; top: 11px; left: 50%; transform: translateX(-50%); z-index: 40; background: var(--gold); color: #1b1300; font-weight: 900; padding: 6px 18px; border-radius: 999px; font-size: 1.2rem; }
 
-/* ---------- street (une voie par voiture : phases 1-2, démo) ---------- */
+/* ---------- street (une voie par voiture : niveaux 1-2, démo) ---------- */
 .street { --car-h: calc(var(--lane-h) * .4); }
 .street .row { display: flex; }
 .street .name-cell { width: var(--name-w); flex: none; padding-right: 14px; }
