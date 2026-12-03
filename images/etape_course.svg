@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="610" viewBox="0 0 1200 610"><defs>
+  <radialGradient id="bg" cx="20%" cy="-10%" r="90%"><stop offset="0" stop-color="#1b2a4d"/><stop offset=".6" stop-color="#0d1424"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-40%" width="160%" height="190%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter>
+  <filter id="gold-glow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#ffcc4d" flood-opacity=".6"/></filter>
+  <filter id="glow-green" x="-30%" y="-40%" width="160%" height="190%"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#2fd27a" flood-opacity=".95"/></filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000" flood-opacity=".45"/></filter>
+  <pattern id="bricks" width="22" height="28" patternUnits="userSpaceOnUse">
+    <rect width="22" height="28" fill="#b6513c"/><path d="M0 0H22M0 14H22M0 0V14M11 14V28" stroke="#5b2a20" stroke-width="2"/></pattern>
+  <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 Z" fill="#ffcc4d"/></marker>
+  <clipPath id="card"><rect width="1200" height="610" rx="28"/></clipPath>
+</defs><rect width="1200" height="610" rx="28" fill="url(#bg)"/><rect x="1" y="1" width="1198" height="608" rx="28" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="2"/><g clip-path="url(#card)"><text x="40" y="62" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="34" fill="#eef3fb">Au projecteur : la course</text><text x="1160" y="62" text-anchor="end" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="22" fill="#98a9c7">Niveau 3 · Round 2/5 · Groupe A</text><rect x="190" y="142" width="970" height="432" rx="12" fill="#2a2f3a"/><rect x="190" y="238" width="970" height="3" fill="rgba(255,255,255,.28)"/><line x1="190" x2="1108.0357142857142" y1="322" y2="322" stroke="rgba(255,255,255,.42)" stroke-width="3" stroke-dasharray="22 22"/><line x1="190" x2="1108.0357142857142" y1="406" y2="406" stroke="rgba(255,255,255,.42)" stroke-width="3" stroke-dasharray="22 22"/><line x1="190" x2="1108.0357142857142" y1="490" y2="490" stroke="rgba(255,255,255,.42)" stroke-width="3" stroke-dasharray="22 22"/><text x="285.26785714285717" y="128" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="20" fill="#c9d4e8">1</text><rect x="244.96428571428572" y="151" width="80.60714285714286" height="78" rx="8" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.12)" stroke-width="3"/><g transform="translate(285.3 190.0) scale(0.5777) translate(-60 -30)">
+  <rect x="5" y="6" width="110" height="48" rx="9" fill="#7d8698" stroke="rgba(0,0,0,.45)" stroke-width="2.5"/>
+  <rect x="12" y="12" width="62" height="36" rx="5" fill="#9aa3b5"/>
+  <path d="M84 11 Q92 30 84 49 L76 47 Q80 30 76 13 Z" fill="#2b3242" opacity=".9"/>
+  <rect x="108" y="10" width="7" height="10" rx="2" fill="#d9dde6"/>
+  <rect x="108" y="40" width="7" height="10" rx="2" fill="#d9dde6"/>
+</g><text x="371.875" y="128" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="20" fill="#c9d4e8">2</text><rect x="331.57142857142856" y="151" width="80.60714285714286" height="78" rx="8" fill="rgba(47,210,122,.12)" stroke="rgba(47,210,122,.75)" stroke-width="3"/><text x="371.875" y="200.8" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="30" fill="rgba(47,210,122,.85)">P</text><text x="458.4821428571429" y="128" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="20" fill="#c9d4e8">3</text><rect x="418.17857142857144" y="151" width="80.60714285714286" height="78" rx="8" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.12)" stroke-width="3"/><g transform="translate(458.5 190.0) scale(0.5777) translate(-60 -30)">
+  <rect x="5" y="6" width="110" height="48" rx="9" fill="#7d8698" stroke="rgba(0,0,0,.45)" stroke-width="2.5"/>
+  <rect x="12" y="12" width="62" height="36" rx="5" fill="#9aa3b5"/>
+  <path d="M84 11 Q92 30 84 49 L76 47 Q80 30 76 13 Z" fill="#2b3242" opacity=".9"/>
+  <rect x="108" y="10" width="7" height="10" rx="2" fill="#d9dde6"/>
+  <rect x="108" y="40" width="7" height="10" rx="2" fill="#d9dde6"/>
+</g><text x="545.0892857142858" y="128" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="20" fill="#c9d4e8">4</text><rect x="504.78571428571433" y="151" width="80.60714285714286" height="78" rx="8" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.12)" stroke-width="3"/><g transform="translate(545.1 190.0) scale(0.5777) translate(-60 -30)">
+  <rect x="5" y="6" width="110" height="48" rx="9" fill="#7d8698" stroke="rgba(0,0,0,.45)" stroke-width="2.5"/>
+  <rect x="12" y="12" width="62" height="36" rx="5" fill="#9aa3b5"/>
+  <path d="M84 11 Q92 30 84 49 L76 47 Q80 30 76 13 Z" fill="#2b3242" opacity=".9"/>
+  <rect x="108" y="10" width="7" height="10" rx="2" fill="#d9dde6"/>
+  <rect x="108" y="40" width="7" height="10" rx="2" fill="#d9dde6"/>
+</g><text x="631.6964285714286" y="128" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="20" fill="#c9d4e8">5</text><rect x="591.3928571428571" y="151" width="80.60714285714286" height="78" rx="8" fill="rgba(47,210,122,.12)" stroke="rgba(47,210,122,.75)" stroke-width="3"/><g transform="translate(631.7 190.0) rotate(0.0) scale(0.6207) translate(-60 -30)" filter="url(#glow-green)">
+  
+  <rect x="62" y="0" width="8" height="7" rx="2" fill="#ff4d5e" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>
+  <rect x="62" y="53" width="8" height="7" rx="2" fill="#ff4d5e" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>
+  <rect x="4" y="5" width="111" height="50" rx="17" fill="#ff4d5e" stroke="rgba(0,0,0,.5)" stroke-width="2.5"/>
+  <rect x="80" y="12" width="28" height="36" rx="10" fill="rgba(255,255,255,.14)"/>
+  <path d="M71 11 Q81 30 71 49 L61 46 Q65 30 61 14 Z" fill="#14213d" opacity=".92"/>
+  <rect x="28" y="12" width="34" height="36" rx="8" fill="rgba(0,0,0,.16)"/>
+  <path d="M21 14 Q15 30 21 46 L28 44 Q25 30 28 16 Z" fill="#14213d" opacity=".85"/>
+  <text x="45" y="37.5" text-anchor="middle" font-size="21" font-weight="900" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" fill="#ffffff" opacity=".9">A</text>
+  <rect x="107" y="9" width="8" height="11" rx="3" fill="#fff8c4"/>
+  <rect x="107" y="40" width="8" height="11" rx="3" fill="#fff8c4"/>
+  <rect x="3" y="10" width="5" height="10" rx="2" fill="#ff3348"/>
+  <rect x="3" y="40" width="5" height="10" rx="2" fill="#ff3348"/>
+</g><text x="718.3035714285714" y="128" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="20" fill="#c9d4e8">6</text><rect x="678.0" y="151" width="80.60714285714286" height="78" rx="8" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.12)" stroke-width="3"/><g transform="translate(718.3 190.0) scale(0.5777) translate(-60 -30)">
+  <rect x="5" y="6" width="110" height="48" rx="9" fill="#7d8698" stroke="rgba(0,0,0,.45)" stroke-width="2.5"/>
+  <rect x="12" y="12" width="62" height="36" rx="5" fill="#9aa3b5"/>
+  <path d="M84 11 Q92 30 84 49 L76 47 Q80 30 76 13 Z" fill="#2b3242" opacity=".9"/>
+  <rect x="108" y="10" width="7" height="10" rx="2" fill="#d9dde6"/>
+  <rect x="108" y="40" width="7" height="10" rx="2" fill="#d9dde6"/>
+</g><text x="804.9107142857143" y="128" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="20" fill="#c9d4e8">7</text><rect x="764.6071428571429" y="151" width="80.60714285714286" height="78" rx="8" fill="rgba(47,210,122,.12)" stroke="rgba(47,210,122,.75)" stroke-width="3"/><text x="804.9107142857143" y="200.8" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="30" fill="rgba(47,210,122,.85)">P</text><text x="891.5178571428571" y="128" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="24" fill="#ffcc4d">8</text><rect x="847.2142857142857" y="147" width="88.60714285714286" height="86" rx="11" fill="none" stroke="#ffcc4d" stroke-width="5" filter="url(#gold-glow)"/><rect x="851.2142857142857" y="151" width="80.60714285714286" height="78" rx="8" fill="rgba(47,210,122,.12)" stroke="rgba(47,210,122,.75)" stroke-width="3"/><text x="891.5178571428571" y="200.8" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="30" fill="rgba(47,210,122,.85)">P</text><text x="978.125" y="128" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="20" fill="#c9d4e8">9</text><rect x="937.8214285714286" y="151" width="80.60714285714286" height="78" rx="8" fill="#4da3ff" fill-opacity=".16" stroke="#4da3ff" stroke-width="3" stroke-dasharray="9 7"/><text x="978.125" y="200.8" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="30" fill="#4da3ff">?</text><text x="1064.732142857143" y="128" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="20" fill="#c9d4e8">10</text><rect x="1024.4285714285716" y="151" width="80.60714285714286" height="78" rx="8" fill="#4da3ff" fill-opacity=".16" stroke="#4da3ff" stroke-width="3" stroke-dasharray="9 7"/><text x="1064.732142857143" y="200.8" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="30" fill="#4da3ff">?</text><g><rect x="1108.0357142857142" y="142" width="51.964285714285715" height="432" fill="url(#bricks)"/>
+  <rect x="1108.0357142857142" y="142" width="5" height="432" fill="#e2b13c"/></g><text x="178" y="202.0" text-anchor="end" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="32" fill="#98a9c7">P</text><rect x="40" y="258.0" width="11" height="44" rx="5" fill="#ff4d5e"/><text x="64" y="289.0" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="26" fill="#eef3fb">Alice</text><rect x="40" y="342.0" width="11" height="44" rx="5" fill="#4da3ff"/><text x="64" y="373.0" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="26" fill="#eef3fb">Bob</text><rect x="40" y="426.0" width="11" height="44" rx="5" fill="#ffcc4d"/><text x="64" y="457.0" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="26" fill="#eef3fb">Chloé</text><rect x="40" y="510.0" width="11" height="44" rx="5" fill="#b26bff"/><text x="64" y="541.0" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="26" fill="#eef3fb">David</text><rect x="597.6964285714286" y="232" width="68" height="32" rx="16" fill="#2fd27a"/><text x="631.6964285714286" y="255" text-anchor="middle" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="21" fill="#06301a">+5</text><g transform="translate(545.1 302.0) rotate(-62) scale(0.6496) translate(-60 -30)" filter="url(#shadow)" opacity=".8">
+  
+  <rect x="62" y="0" width="8" height="7" rx="2" fill="#4da3ff" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>
+  <rect x="62" y="53" width="8" height="7" rx="2" fill="#4da3ff" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>
+  <rect x="4" y="5" width="111" height="50" rx="17" fill="#4da3ff" stroke="rgba(0,0,0,.5)" stroke-width="2.5"/>
+  <rect x="80" y="12" width="28" height="36" rx="10" fill="rgba(255,255,255,.14)"/>
+  <path d="M71 11 Q81 30 71 49 L61 46 Q65 30 61 14 Z" fill="#14213d" opacity=".92"/>
+  <rect x="28" y="12" width="34" height="36" rx="8" fill="rgba(0,0,0,.16)"/>
+  <path d="M21 14 Q15 30 21 46 L28 44 Q25 30 28 16 Z" fill="#14213d" opacity=".85"/>
+  <text x="45" y="37.5" text-anchor="middle" font-size="21" font-weight="900" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" fill="#ffffff" opacity=".9">B</text>
+  <rect x="107" y="9" width="8" height="11" rx="3" fill="#fff8c4"/>
+  <rect x="107" y="40" width="8" height="11" rx="3" fill="#fff8c4"/>
+  <rect x="3" y="10" width="5" height="10" rx="2" fill="#ff3348"/>
+  <rect x="3" y="40" width="5" height="10" rx="2" fill="#ff3348"/>
+</g><g transform="translate(551.1 252.0) scale(0.6400) translate(-50 -50)">
+  <polygon points="50,2 60,32 92,18 72,46 98,60 66,64 74,96 50,74 26,96 34,64 2,60 28,46 8,18 40,32" fill="#ffcc4d" stroke="#ff4d5e" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="50,24 56,40 74,36 62,50 76,60 58,60 60,78 50,64 40,78 42,60 24,60 38,50 26,36 44,40" fill="#fff4c2"/>
+</g><g transform="translate(885.5 438.0) rotate(-28) scale(0.6496) translate(-60 -30)" filter="url(#shadow)">
+  <path d="M114 12 L170 0 L170 60 L114 48 Z" fill="rgba(255,248,196,.16)"/>
+  <rect x="62" y="0" width="8" height="7" rx="2" fill="#ffcc4d" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>
+  <rect x="62" y="53" width="8" height="7" rx="2" fill="#ffcc4d" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>
+  <rect x="4" y="5" width="111" height="50" rx="17" fill="#ffcc4d" stroke="rgba(0,0,0,.5)" stroke-width="2.5"/>
+  <rect x="80" y="12" width="28" height="36" rx="10" fill="rgba(255,255,255,.14)"/>
+  <path d="M71 11 Q81 30 71 49 L61 46 Q65 30 61 14 Z" fill="#14213d" opacity=".92"/>
+  <rect x="28" y="12" width="34" height="36" rx="8" fill="rgba(0,0,0,.16)"/>
+  <path d="M21 14 Q15 30 21 46 L28 44 Q25 30 28 16 Z" fill="#14213d" opacity=".85"/>
+  <text x="45" y="37.5" text-anchor="middle" font-size="21" font-weight="900" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" fill="#14213d" opacity=".9">C</text>
+  <rect x="107" y="9" width="8" height="11" rx="3" fill="#fff8c4"/>
+  <rect x="107" y="40" width="8" height="11" rx="3" fill="#fff8c4"/>
+  <rect x="3" y="10" width="5" height="10" rx="2" fill="#ff3348"/>
+  <rect x="3" y="40" width="5" height="10" rx="2" fill="#ff3348"/>
+</g><g transform="translate(891.5 532.0) rotate(0) scale(0.6496) translate(-60 -30)" filter="url(#shadow)">
+  <path d="M114 12 L170 0 L170 60 L114 48 Z" fill="rgba(255,248,196,.16)"/>
+  <rect x="62" y="0" width="8" height="7" rx="2" fill="#b26bff" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>
+  <rect x="62" y="53" width="8" height="7" rx="2" fill="#b26bff" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>
+  <rect x="4" y="5" width="111" height="50" rx="17" fill="#b26bff" stroke="rgba(0,0,0,.5)" stroke-width="2.5"/>
+  <rect x="80" y="12" width="28" height="36" rx="10" fill="rgba(255,255,255,.14)"/>
+  <path d="M71 11 Q81 30 71 49 L61 46 Q65 30 61 14 Z" fill="#14213d" opacity=".92"/>
+  <rect x="28" y="12" width="34" height="36" rx="8" fill="rgba(0,0,0,.16)"/>
+  <path d="M21 14 Q15 30 21 46 L28 44 Q25 30 28 16 Z" fill="#14213d" opacity=".85"/>
+  <text x="45" y="37.5" text-anchor="middle" font-size="21" font-weight="900" font-family="'Avenir Next', 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" fill="#ffffff" opacity=".9">D</text>
+  <rect x="107" y="9" width="8" height="11" rx="3" fill="#fff8c4"/>
+  <rect x="107" y="40" width="8" height="11" rx="3" fill="#fff8c4"/>
+  <rect x="3" y="10" width="5" height="10" rx="2" fill="#ff3348"/>
+  <rect x="3" y="40" width="5" height="10" rx="2" fill="#ff3348"/>
+</g></g></svg>
