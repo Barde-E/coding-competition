@@ -9,9 +9,10 @@
 TITRE = "Tournoi de Noël"
 NEIGE = True
 
-# Niveaux 3 et 4 : nombre maximum de voitures dans la même rue.
+# Niveaux 3 et 4 : nombre maximum de voitures dans la même rue (12 au plus, pour l'affichage).
 # Niveaux 1 et 2 : nombre maximum de voitures affichées en même temps.
-# Les groupes sont équilibrés : 18 élèves -> 3 groupes de 6.
+# Les groupes sont équilibrés : 20 élèves -> 2 groupes de 10 ; 30 élèves -> 3 groupes de 10.
+# Le nombre de voitures par rue est annoncé aux élèves avant les niveaux 3 et 4 (voir le README).
 VOITURES_PAR_GROUPE = 12
 
 # Vitesse de l'animation (secondes pour avancer d'une place).

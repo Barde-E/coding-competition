@@ -116,16 +116,26 @@ def tenths(p: float) -> str:
     return f"{p * 10:.1f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
-def level_texts(config: Dict[str, Any], level: int) -> Tuple[str, str]:
-    """(titre, sous-titre) du niveau, rappel de ce que savaient les élèves."""
-    size = config["group_size"]
+def cars_text(sizes: List[int]) -> str:
+    """Tailles des groupes -> « 10 voitures » ou « 9 ou 10 voitures » (le nombre annoncé aux élèves)."""
+    sizes = sorted(set(sizes))
+    numbers = " ou ".join(str(k) for k in sizes) if sizes else "0"
+    return f"{numbers} voiture{'s' if sizes and sizes[-1] > 1 else ''}"
+
+
+def level_texts(config: Dict[str, Any], level: int, sizes: List[int]) -> Tuple[str, str]:
+    """(titre, sous-titre) du niveau, rappel de ce que savaient les élèves.
+
+    sizes = tailles des groupes (niveaux 3 et 4 : le nombre de voitures par rue, annoncé aux élèves).
+    """
+    cars = cars_text(sizes)
     if level == 1:
         return "Une voiture par rue", f"En moyenne {tenths(config[1]['probas'][0])} places libres sur 10"
     if level == 2:
         return "Une voiture par rue", "Des rues parfois vides, parfois pleines"
     if level == 3:
-        return "Rue partagée", f"Jusqu'à {size} voitures · on connaît le nombre de places libres"
-    return "Rue partagée", f"Jusqu'à {size} voitures · en moyenne {tenths(config[4]['probas'][0])} places libres sur 10"
+        return "Rue partagée", f"{cars} par rue · on connaît le nombre de places libres"
+    return "Rue partagée", f"{cars} par rue · en moyenne {tenths(config[4]['probas'][0])} places libres sur 10"
 
 
 def make_streets(config: Dict[str, Any], level: int) -> List[Dict[str, Any]]:
@@ -244,7 +254,7 @@ def run_level(level: int, folder: Path, config: Dict[str, Any],
             **street, "groups": groups[r], "standings": table,
             "results": {pid: {k: v for k, v in res.items() if k != "message"} for pid, res in results[r].items()},
         })
-    title, subtitle = level_texts(config, level)
+    title, subtitle = level_texts(config, level, [len(g) for g in groups[0]] if groups else [])
     data = {"level": level, "title": f"Niveau {level} · {title}", "subtitle": subtitle, "shared": shared,
             "speed": config["speed"], "players": [{"id": p["id"], "name": p["name"]} for p in players],
             "rounds": data_rounds}
@@ -422,9 +432,10 @@ def level_show(level: int, tournament: Tournament, config: Dict[str, Any]):
     data, problems = run_level(level, folder, config)
     if not data["players"]:
         sys.exit(f"❌ Aucun participant valide dans {rel(folder)}")
-    groups = len(data["rounds"][0]["groups"])
+    groups = data["rounds"][0]["groups"]
+    cars = f" de {cars_text([len(g) for g in groups])}" if data["shared"] else ""
     print(f"🏁 {len(data['players'])} participants · {len(data['rounds'])} rounds · "
-          f"{groups} groupe{'s' if groups > 1 else ''}")
+          f"{len(groups)} groupe{'s' if len(groups) > 1 else ''}{cars}")
     for line in problems:
         print("   " + line)
     out = tournament.results_file(level)

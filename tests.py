@@ -366,7 +366,9 @@ class TestCorrige(unittest.TestCase):
         self.assertEqual(C["estimer_proba"]([True] * 5), 0.9)
 
     def test_niveau3_and_4(self):
-        half = C["VOITURES"] // 2
+        half = C["SEUIL"]
+        self.assertEqual(half, C["VOITURES"] // 2)
+        self.assertTrue(8 <= C["VOITURES"] <= 12)     # nombre annoncé en classe
         # 20 places libres : on se gare dès qu'il en reste moins de `half` devant
         self.assertEqual(C["niveau3"]([True] * (21 - half), 40, 20), "PARK")
         self.assertEqual(C["niveau3"]([True] * (20 - half), 40, 20), "CONTINUE")

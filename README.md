@@ -13,12 +13,14 @@ Il faut donc se garer le plus loin possible… sans rater la dernière place lib
 |---|---|---|---|
 | 1 | `niveau1(places_visibles, longueur_rue)` | la proportion de places libres | une voiture par rue |
 | 2 | `niveau2(places_visibles, longueur_rue)` | « entre 2 et 9 places libres sur 10 » | une proportion différente à chaque round |
-| 3 | `niveau3(places_visibles, longueur_rue, places_libres)` | le nombre exact de places libres | **rue partagée** par tout un groupe |
-| 4 | `niveau4(places_visibles, longueur_rue)` | la proportion de places libres | **rue partagée** |
+| 3 | `niveau3(places_visibles, longueur_rue, places_libres)` | le nombre exact de places libres et le nombre de voitures | **rue partagée** par tout un groupe |
+| 4 | `niveau4(places_visibles, longueur_rue)` | la proportion de places libres et le nombre de voitures | **rue partagée** |
 
 `places_visibles` contient les places déjà vues (`True` = libre), la dernière étant la place actuelle.
 Dans une **rue partagée**, les voitures d'un groupe avancent ensemble ; si plusieurs veulent la même place,
-un tirage au sort désigne celle qui se gare, les autres continuent.
+un tirage au sort désigne celle qui se gare, les autres continuent. Le nombre de voitures par rue (entre 8
+et 12 en pratique) est **annoncé aux élèves** : ils l'écrivent eux-mêmes dans leur code, il n'est pas
+passé à la fonction.
 
 Il faut Python ≥ 3.9 et un navigateur. Tout fonctionne hors ligne, sans rien installer.
 
@@ -32,6 +34,11 @@ et la graine (même graine = mêmes rues et mêmes tirages).
 
 Les valeurs que connaissent les élèves doivent être les mêmes dans la config, dans l'énoncé PDF, dans le
 corrigé (`corrige/strategie_corrige.py`) et dans les rues de démo (`kit_eleve/parking_challenge_eleve/parking/demo.py`).
+
+**Le nombre de voitures par rue (niveaux 3 et 4).** Annoncez-le aux élèves avant qu'ils codent les
+niveaux 3 et 4, et reportez-le dans `VOITURES` du corrigé. Les groupes sont équilibrés, d'au plus
+`VOITURES_PAR_GROUPE` voitures : 20 élèves → 2 groupes de 10 ; 23 élèves → 12 et 11 (annoncez « 11 ou 12 »).
+Une voiture de plus ou de moins le jour J n'est pas grave.
 
 ### 2. Distribuer le kit élève
 
@@ -95,7 +102,18 @@ Au projecteur : `Entrée` = bouton suivant, `Espace` = pause, `F` = plein écran
   continuant. C'est la stratégie optimale (avec 20 places et p = 0.3 : à partir de la place 15).
 - **Niveau 2 :** même règle, mais p est estimée par la proportion de places libres déjà vues.
 - **Niveaux 3 et 4 :** se garer dès qu'il reste devant moins de places libres que la moitié des voitures
-  (nombre exact au niveau 3, estimé par `p × places restantes` au niveau 4).
+  annoncées (`SEUIL = VOITURES // 2`) : nombre exact au niveau 3 (`places_libres` moins les places libres
+  déjà vues), estimé par `p × places restantes` au niveau 4. Avec 10 voitures : se garer quand il reste au
+  plus 4 places libres devant ; au niveau 4 (25 places, p = 0.6), à partir de la place 17.
+
+  C'est un pari sur les autres : les voitures se garent en chemin, et beaucoup attendent les toutes
+  dernières places ; on se gare juste avant la cohue. Simulé contre de nombreux mélanges de stratégies
+  (avec 8 à 12 voitures), le meilleur seuil est le plus souvent de 4 à 5 places et grandit un peu
+  avec le nombre de voitures : `VOITURES // 2` en est très proche. Un seuil fixe de 3 places (attendre davantage) provoque
+  beaucoup d'accidents ; un seuil plus prudent (`VOITURES // 2 + 1`, ou `VOITURES` pour être sûr de se
+  garer) rapporte moins de points, y compris au niveau 4 où l'on ne fait qu'estimer.
+
+  Mettez `VOITURES` au nombre annoncé en classe (10 par défaut dans le corrigé).
 
 ## Le code
 
