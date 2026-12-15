@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import socket
+import sys
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -58,10 +60,31 @@ def serve(routes: Dict[str, Callable[[Dict[str, str]], object]], page: str, port
     server.daemon_threads = True
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     if open_browser:
-        threading.Timer(0.5, lambda: webbrowser.open(url + page)).start()
+        threading.Timer(0.5, open_quietly, [url + page]).start()
     server.url = url
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
+
+
+def open_quietly(url: str):
+    """Ouvre `url` dans le navigateur sans laisser ses messages internes (sandbox, Gtk…)
+    s'afficher dans le terminal de l'élève : le navigateur hérite d'un stdout/stderr vers /dev/null."""
+    if sys.platform == "win32":
+        webbrowser.open(url)
+        return
+    sys.stdout.flush()
+    sys.stderr.flush()
+    saved = [os.dup(1), os.dup(2)]
+    devnull = os.open(os.devnull, os.O_WRONLY)
+    try:
+        os.dup2(devnull, 1)
+        os.dup2(devnull, 2)
+        webbrowser.open(url)
+    finally:
+        os.dup2(saved[0], 1)
+        os.dup2(saved[1], 2)
+        for fd in (*saved, devnull):
+            os.close(fd)
 
 
 def wait_forever(server):
