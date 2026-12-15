@@ -20,8 +20,8 @@ DEMO_STREETS = {
         "L.L..L.L..L.........",
     ],
     2: [                                   # niveau 2 : entre 2 et 9 places libres sur 10
-        "...L.....L.......L..",
         "L.LL..L.L.LL..L.L.L.",
+        "...L.....L.......L..",
         "LLLLL.LLLLLLLL.LLLLL",
     ],
 }
