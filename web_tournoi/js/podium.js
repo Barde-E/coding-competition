@@ -6,6 +6,8 @@ import { esc } from './cars.js';
 import { confetti } from './leaderboard.js';
 import { sfx } from './sounds.js';
 
+const noel = () => document.body.classList.contains('noel');
+
 /** ["Alice"] -> "Alice" ; ["Alice", "Bob"] -> "Alice et Bob" ; 3 noms -> "Alice, Bob et Chloé". */
 export function joinNames(list) {
   return list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} et ${list[list.length - 1]}`;
@@ -28,7 +30,7 @@ export async function playFinal(stage, T, clock, button) {
     step.classList.remove('drum');
     const many = winners.length > 3 ? ' many' : '';
     step.querySelector('.who').innerHTML = `<div class="winner${many}">
-      ${esc(joinNames(winners.map((s) => names.get(s.id))))}<small>${winners[0].points} points</small></div>`;
+      ${esc(joinNames(winners.map((s) => names.get(s.id))))}<small>${winners[0].points} ${noel() ? 'cadeaux' : 'points'}</small></div>`;
     step.classList.add('shown');
     if (rank === 1) { confetti(); sfx.fanfare(); } else sfx.park();
   }
@@ -44,7 +46,7 @@ function showTable(stage, T, names) {
   const head = T.levels.map((k) => `<th>Niveau ${k.level}${k.played < k.total
     ? `<small>${k.played}/${k.total} rounds</small>` : ''}</th>`).join('');
   const table = (list) => `<table class="final-table">
-    <thead><tr><th></th><th>Nom</th>${head}<th>Total</th></tr></thead>
+    <thead><tr><th></th><th>Nom</th>${head}<th>${noel() ? 'Cadeaux 🎁' : 'Total'}</th></tr></thead>
     <tbody>${list.map((s) => `<tr class="${medal(s.rank)}"><td>${s.rank}</td><td>${esc(names.get(s.id))}</td>
       ${T.levels.map((k) => `<td>${s.levels[k.level] ?? '–'}</td>`).join('')}<td>${s.points}</td></tr>`).join('')}</tbody></table>`;
   stage.innerHTML = `<div class="final-page"><h2>Classement final</h2>

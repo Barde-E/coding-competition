@@ -127,3 +127,19 @@ canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; 
 }
 .road .sign.off small, .road .sign.off b { color: #3a3f4b; text-shadow: none; }
 
+/* ---------- Noël (NEIGE = True) : des cadeaux au lieu des points, le Grand Bazar au bout de la rue ---------- */
+.noel .lb-row { grid-template-columns: 2.3em minmax(0, 1fr) 3.3em 4.4em 5em; }
+.noel .lb-row .pt::after { content: " 🎁"; font-size: .8em; }
+.noel .lb-row .gain span::after { content: " 🎁"; }
+.noel .street .wall:not(.car)::after {                /* une couronne sur la façade */
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(90%, 46px); aspect-ratio: 1;
+  background: radial-gradient(circle, transparent 38%, #0c5a2e 40%, #1f9d55 46%, #1f9d55 62%, #0c5a2e 66%, transparent 69%);
+}
+.noel .road .wall:not(.car)::after { top: 62%; }
+.noel .road .wall:not(.car)::before {                 /* l'enseigne */
+  content: "GRAND BAZAR"; position: absolute; left: 50%; top: 6%; transform: translateX(-50%);
+  writing-mode: vertical-rl; padding: 10px 4px; border-radius: 8px;
+  background: var(--gold); color: #3a2208; font-weight: 900; letter-spacing: .08em;
+  font-size: clamp(11px, 1.1vw, 18px); box-shadow: 0 0 14px rgba(255,204,77,.6);
+}

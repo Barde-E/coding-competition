@@ -49,7 +49,6 @@ async function race(r, g) {
   const ids = round.groups[g];
   const several = round.groups.length > 1;
   const lanes = ids.map((id, i) => ({ id, name: names.get(id), color: CAR_COLORS[i % CAR_COLORS.length] }));
-  snow.show(false);
   info.textContent = `Niveau ${T.level} · Round ${r + 1}/${T.rounds.length}${several ? ` · Groupe ${groupName(g)}` : ''}`;
   stage.innerHTML = '<div></div>';
   let view;
@@ -126,7 +125,7 @@ async function main() {
   T = await (await fetch('/api/tournoi')).json();
   document.title = T.event.title;
   document.querySelector('.brand').textContent = T.event.title;
-  if (T.event.snow) snow = startSnow();
+  if (T.event.snow) { snow = startSnow(); document.body.classList.add('noel'); }   // neige, cadeaux, Grand Bazar
   names = new Map(T.players.map((p) => [p.id, p.name]));
   if (T.final) {
     info.textContent = 'Classement final';

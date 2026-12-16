@@ -141,5 +141,6 @@ isolation suffit pour une classe, pas contre du code malveillant.
 
 ## Un tournoi de Noël
 
-Ce défi a été préparé pour un tournoi de Noël. Pour une autre occasion, changez `TITRE` et mettez
-`NEIGE = False` dans `CONFIG_TOURNOI.py`.
+Ce défi a été préparé pour un tournoi de Noël. Avec `NEIGE = True`, la neige tombe en fond, le mur au
+bout de la rue devient le Grand Bazar et les points s'affichent en cadeaux 🎁. Pour une autre occasion,
+changez `TITRE` et mettez `NEIGE = False` dans `CONFIG_TOURNOI.py`.
