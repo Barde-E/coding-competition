@@ -10,8 +10,9 @@ const CAR = 0.94;       // longueur d'une voiture (en places)
 const TILT = -28;       // angle (degrés) d'une voiture qui veut se garer
 
 export class RoadView {
-  /** opts: { n, lanes: [{id, name, color}], laneHeight, color (des « ? ») } */
-  constructor(root, { n, lanes, laneHeight = 80, color = '#4da3ff' }) {
+  /** opts: { n, lanes: [{id, name, color}], laneHeight, color (des « ? »),
+   *         sign : texte du panneau « places libres » ('--' = éteint ; null = pas de panneau) } */
+  constructor(root, { n, lanes, laneHeight = 80, color = '#4da3ff', sign = null }) {
     this.n = n;
     this.laneH = laneHeight;
     this.bayH = Math.round(laneHeight * 1.15);
@@ -26,7 +27,8 @@ export class RoadView {
       <div class="row numbers"><div class="name-cell"></div><div class="track"><div class="grid" style="${cols}">
         <div></div>${Array.from({ length: n }, (_, i) => `<div>${i + 1}</div>`).join('')}<div></div></div></div></div>
       <div class="row roadway">
-        <div class="name-cell"><div class="bay-label">P</div>${lanes.map((l) => `<div class="lane-name">
+        <div class="name-cell"><div class="bay-label">${sign === null ? 'P'
+          : `<div class="sign${sign === '--' ? ' off' : ''}"><small>places libres</small><b>${esc(sign)}</b></div>`}</div>${lanes.map((l) => `<div class="lane-name">
           <span class="swatch" style="background:${l.color}"></span><span class="pname">${esc(l.name)}</span></div>`).join('')}</div>
         <div class="track">
           <div class="bays grid" style="${cols}"><div></div>${'<div class="bay">?</div>'.repeat(n)}<div></div></div>

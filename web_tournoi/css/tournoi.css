@@ -110,3 +110,20 @@ canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; 
 .final-table tr.gold td { background: rgba(255,204,77,.2); }
 .final-table tr.silver td { background: rgba(205,216,235,.16); }
 .final-table tr.bronze td { background: rgba(214,146,90,.2); }
+
+/* ---------- panneau « places libres » à l'entrée de la rue partagée (niveaux 3 et 4) ---------- */
+.road .sign {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  height: calc(var(--bay-h) - 10px); min-width: 120px; padding: 4px 14px; border-radius: 10px;
+  background: #0b0d12; border: 4px solid #4a5263; box-shadow: 0 4px 14px rgba(0,0,0,.5);
+}
+.road .sign small {
+  font-size: clamp(10px, calc(var(--bay-h) * .14), 15px); letter-spacing: .08em; text-transform: uppercase;
+  color: #ffb020; text-shadow: 0 0 8px rgba(255,176,32,.8); white-space: nowrap;
+}
+.road .sign b {
+  font-family: Menlo, Consolas, monospace; font-size: calc(var(--bay-h) * .48); line-height: 1;
+  color: #ffb020; text-shadow: 0 0 12px rgba(255,176,32,.9);
+}
+.road .sign.off small, .road .sign.off b { color: #3a3f4b; text-shadow: none; }
+

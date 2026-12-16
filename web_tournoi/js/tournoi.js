@@ -59,6 +59,8 @@ async function race(r, g) {
     const slotPx = (stage.clientWidth - 240) / (round.free.length + 1.2);
     view = new RoadView(stage.firstChild, {
       n: round.free.length, color: round.color, lanes,
+      // Panneau « places libres » à l'entrée : allumé au niveau 3 (nombre exact), éteint au niveau 4.
+      sign: T.level === 3 ? String(round.free.filter(Boolean).length) : '--',
       laneHeight: Math.max(44, Math.min(110, Math.floor(room / (ids.length + 1.15)), Math.round(slotPx * 1.6))),
     });
   } else {
@@ -93,8 +95,10 @@ async function race(r, g) {
   await clock.wait(1500);
 }
 
-/** Une fois que tous les groupes ont traversé la rue : ce qu'elle contenait. */
+/** Une fois que tous les groupes ont traversé la rue : ce qu'elle contenait.
+ *  Niveau 3 : le panneau l'affichait déjà, on passe directement au classement. */
 async function reveal(r) {
+  if (T.level === 3) { await button('Classement ▶'); return; }
   const [lead, big, small] = T.rounds[r].reveal;
   stage.insertAdjacentHTML('beforeend', `<div class="overlay dim"><div class="card">
     <div class="kicker">Round ${r + 1}/${T.rounds.length}</div><p class="lead">${esc(lead)}</p>
