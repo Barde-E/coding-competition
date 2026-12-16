@@ -32,6 +32,10 @@ Tout se règle dans [`CONFIG_TOURNOI.py`](CONFIG_TOURNOI.py) : les 4 niveaux (lo
 proportion de places libres, nombre de rounds), la taille des groupes, la vitesse de l'animation, le titre
 et la graine (même graine = mêmes rues et mêmes tirages).
 
+**Par équipes ou individuel.** Avec `EQUIPES = True`, chaque fichier donne le nom de l'équipe dans
+`NOM_EQUIPE = "..."` ; avec `EQUIPES = False`, le prénom de l'élève dans `PRENOM = "..."`.
+`creer_kit_eleve.py` adapte le fichier de départ, et le tournoi accepte les deux variables.
+
 Les valeurs que connaissent les élèves doivent être les mêmes dans la config, dans l'énoncé PDF, dans le
 corrigé (`corrige/strategie_corrige.py`) et dans les rues de démo (`kit_eleve/parking_challenge_eleve/parking/demo.py`).
 
@@ -46,7 +50,7 @@ Posez `enonce.pdf` dans `kit_eleve/parking_challenge_eleve/`, puis lancez `pytho
 Le zip créé (`kit_eleve/parking_challenge_eleve.zip`) est ce que reçoivent les élèves :
 
 - **`enonce.pdf`** : les règles et les 4 niveaux ;
-- **`mon_code/ma_strategie.py`** : le fichier à compléter, avec `PRENOM` et les 4 fonctions ;
+- **`mon_code/ma_strategie.py`** : le fichier à compléter, avec `NOM_EQUIPE` (ou `PRENOM`, voir `EQUIPES` ci-dessus) et les 4 fonctions ;
 - **`tester.py`** : vérifie le fichier et montre la ligne fautive (syntaxe, plantage, réponse invalide,
   lenteur…), puis ouvre une démo animée pour les niveaux 1 et 2.
 
@@ -56,14 +60,14 @@ Chaque élève n'a qu'**un seul fichier**, qu'il complète et renvoie à chaque 
 
 ### 3. Ramasser les fichiers
 
-Copiez les fichiers rendus dans `soumissions/niveauK/`. Le nom affiché vient de `PRENOM` : le nom du
+Copiez les fichiers rendus dans `soumissions/niveauK/`. Le nom affiché vient de `NOM_EQUIPE` (ou `PRENOM`) : le nom du
 fichier n'a pas d'importance, et des sous-dossiers sont acceptés (plusieurs `ma_strategie.py`, chacun dans
 son dossier, ou `ma_strategie (1).py`, `ma_strategie (2).py`…).
 
 ### 4. Jouer un niveau au projecteur
 
 Lancez `python3 tournoi.py` et tapez le numéro du niveau. Le terminal liste les fichiers exclus (⛔), les
-codes qui plantent (❌) et les `PRENOM` manquants (⚠️), puis la page s'ouvre. Chaque round se déroule en
+codes qui plantent (❌) et les noms manquants (⚠️), puis la page s'ouvre. Chaque round se déroule en
 trois temps : chaque groupe traverse la rue, l'écran dévoile ce que la rue contenait, puis le classement
 s'anime.
 

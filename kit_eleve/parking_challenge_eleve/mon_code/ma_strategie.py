@@ -1,5 +1,5 @@
 
-PRENOM = "Ton prénom ici"
+NOM_EQUIPE = "Nom de ton équipe ici"
 
 def niveau1(places_visibles, longueur_rue):
     # Stratégie prudente : se parquer à la première place libre

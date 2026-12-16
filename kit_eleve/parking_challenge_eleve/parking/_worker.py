@@ -193,8 +193,9 @@ def main():
             exec(code, ns)
         except BaseException as exc:      # noqa: BLE001
             return error(exc, "load", t0)
-        info = {"ok": True, "elapsed": perf() - t0, "has_prenom": "PRENOM" in ns,
-                "prenom": _describe(ns.get("PRENOM")),
+        variable = "NOM_EQUIPE" if "NOM_EQUIPE" in ns else "PRENOM" if "PRENOM" in ns else None
+        info = {"ok": True, "elapsed": perf() - t0, "name_variable": variable,
+                "name_value": _describe(ns.get(variable)) if variable else None,
                 "names": sorted(k for k in ns if not k.startswith("__")), "functions": {}}
         for name, value in ns.items():
             if name.startswith("__") or not callable(value):

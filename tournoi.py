@@ -64,7 +64,10 @@ def load_config(path: Path) -> Dict[str, Any]:
     title, snow = values.get("TITRE", "Tournoi"), values.get("NEIGE", False)
     if not isinstance(title, str) or not isinstance(snow, bool):
         raise ConfigError('TITRE doit être un texte entre guillemets et NEIGE doit valoir True ou False.')
-    config = {"group_size": size, "speed": float(speed), "seed": values.get("GRAINE", 2026),
+    teams = values.get("EQUIPES", False)
+    if not isinstance(teams, bool):
+        raise ConfigError("EQUIPES doit valoir True (par équipes) ou False (individuel).")
+    config = {"group_size": size, "speed": float(speed), "seed": values.get("GRAINE", 2026), "teams": teams,
               "event": {"title": title, "challenge": CHALLENGE, "snow": snow}}
     for level in LEVELS:
         spec = values.get(f"NIVEAU_{level}")
@@ -169,12 +172,14 @@ def find_submissions(folder: Path) -> List[Path]:
             if not any(x.startswith((".", "_")) for x in p.relative_to(folder).parts)]
 
 
-def load_players(folder: Path, level: int, timeout: float = TIMEOUT) -> Tuple[List[Dict], List[str]]:
-    """Vérifie chaque fichier (la fonction niveauK existe-t-elle ?) et donne un id à chaque élève."""
+def load_players(folder: Path, level: int, timeout: float = TIMEOUT,
+                 teams: bool = False) -> Tuple[List[Dict], List[str]]:
+    """Vérifie chaque fichier (la fonction niveauK existe-t-elle ?) et donne un id à chaque élève
+    (ou équipe)."""
     folder = Path(folder)
     files = find_submissions(folder)
     with ThreadPoolExecutor(max_workers=8) as pool:
-        reports = list(pool.map(lambda p: check(p, [level], try_calls=False, timeout=timeout), files))
+        reports = list(pool.map(lambda p: check(p, [level], try_calls=False, timeout=timeout, teams=teams), files))
     players, problems = [], []
     for path, report in zip(files, reports):
         rel = path.relative_to(folder).as_posix()
@@ -184,10 +189,11 @@ def load_players(folder: Path, level: int, timeout: float = TIMEOUT) -> Tuple[Li
             problems.append(f"⛔ {rel} (exclu) : {where}{first.message}")
             continue
         if report.warnings:
-            problems.append(f"⚠️  {rel} : PRENOM manquant, affiché « {report.name} »")
+            variable = "NOM_EQUIPE" if teams else "PRENOM"
+            problems.append(f"⚠️  {rel} : {variable} manquant, affiché « {report.name} »")
         players.append({"path": path, "file": rel, "name": report.name})
     names = [p["name"].lower() for p in players]
-    for p in players:                    # deux élèves au même prénom : on ajoute le fichier
+    for p in players:                    # deux fichiers au même nom : on ajoute le fichier
         if names.count(p["name"].lower()) > 1:
             p["name"] = f"{p['name']} ({Path(p['file']).with_suffix('').as_posix()})"
     players.sort(key=lambda p: (p["name"].lower(), p["file"]))
@@ -203,7 +209,7 @@ def load_players(folder: Path, level: int, timeout: float = TIMEOUT) -> Tuple[Li
 def run_level(level: int, folder: Path, config: Dict[str, Any],
               timeout: float = TIMEOUT) -> Tuple[Dict[str, Any], List[str]]:
     """Calcule toutes les courses du niveau. Renvoie (données pour le navigateur, problèmes)."""
-    players, problems = load_players(folder, level, timeout)
+    players, problems = load_players(folder, level, timeout, config.get("teams", False))
     by_id = {p["id"]: p for p in players}
     ids = list(by_id)
     streets = make_streets(config, level)

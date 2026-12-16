@@ -4,6 +4,7 @@
 
 Pour ajouter l'énoncé, posez enonce.pdf dans kit_eleve/parking_challenge_eleve/.
 """
+import re
 import sys
 import zipfile
 
@@ -14,6 +15,22 @@ from parking.demo import DEMO_STREETS                  # noqa: E402
 
 ZIP = KIT.parent / f"{KIT.name}.zip"
 IGNORED = {"__pycache__", ".DS_Store"}
+
+
+def set_name_variable(path, teams):
+    """Première ligne du fichier de départ : NOM_EQUIPE (par équipes) ou PRENOM (individuel),
+    selon EQUIPES dans CONFIG_TOURNOI.py."""
+    wanted = 'NOM_EQUIPE = "Nom de ton équipe ici"' if teams else 'PRENOM = "Ton prénom ici"'
+    lines = path.read_text(encoding="utf-8").split("\n")
+    for i, line in enumerate(lines):
+        if re.match(r"\s*(NOM_EQUIPE|PRENOM)\s*=", line):
+            if line.strip() != wanted:
+                lines[i] = wanted
+                path.write_text("\n".join(lines), encoding="utf-8")
+                print(f"✏️  mon_code/{path.name} : {wanted}")
+            return
+    path.write_text(wanted + "\n\n" + "\n".join(lines), encoding="utf-8")
+    print(f"✏️  mon_code/{path.name} : {wanted} ajouté en haut du fichier")
 
 
 def warnings():
@@ -30,8 +47,10 @@ def warnings():
     path, problem = find_student_file(KIT)
     if problem:
         yield problem
-    elif check(path, [1], try_calls=False).name.lower() not in PLACEHOLDERS | {path.stem.lower()}:
-        yield f"mon_code/{path.name} contient un PRENOM : est-ce bien le fichier de départ ?"
+        return
+    set_name_variable(path, config["teams"])
+    if check(path, [1], try_calls=False).name.lower() not in PLACEHOLDERS | {path.stem.lower()}:
+        yield f"mon_code/{path.name} contient déjà un nom : est-ce bien le fichier de départ ?"
     if not (KIT / "enonce.pdf").exists():
         yield "Pas d'enonce.pdf dans le kit : le zip ne contient pas l'énoncé."
 

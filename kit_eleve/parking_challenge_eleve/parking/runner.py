@@ -160,7 +160,7 @@ class StrategyRunner:
         return self._request({"cmd": "call", "function": function, "args": args})
 
     def inspect(self) -> CallOutcome:
-        """PRENOM et fonctions définies dans le fichier."""
+        """NOM_EQUIPE (ou PRENOM) et fonctions définies dans le fichier."""
         return self._request({"cmd": "inspect"})
 
     def car(self, level: int, free: List[bool]) -> Callable[[List[bool]], Decision]:

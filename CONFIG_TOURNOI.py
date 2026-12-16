@@ -9,6 +9,13 @@
 TITRE = "Tournoi de Noël"
 NEIGE = True
 
+# Tournoi par équipes (True) ou individuel (False).
+#   True  : chaque fichier donne le nom de l'équipe dans NOM_EQUIPE = "...".
+#   False : chaque fichier donne le prénom de l'élève dans PRENOM = "...".
+# creer_kit_eleve.py adapte la première ligne de mon_code/ma_strategie.py en conséquence
+# (pensez aussi à l'énoncé). Le tournoi accepte les deux variables dans les fichiers rendus.
+EQUIPES = True
+
 # Niveaux 3 et 4 : nombre maximum de voitures dans la même rue (12 au plus, pour l'affichage).
 # Niveaux 1 et 2 : nombre maximum de voitures affichées en même temps.
 # Les groupes sont équilibrés : 20 élèves -> 2 groupes de 10 ; 30 élèves -> 3 groupes de 10.

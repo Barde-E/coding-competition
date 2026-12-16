@@ -272,6 +272,14 @@ class TestCheck(unittest.TestCase):
         self.assertTrue(report.ok)
         self.assertEqual((report.name, report.warnings), ("Alice", []))
 
+    def test_team_name(self):
+        path = Path(self.tmp.name) / "e.py"
+        path.write_text('NOM_EQUIPE = "Les Rennes"\n\n' + textwrap.dedent(GOOD), encoding="utf-8")
+        self.assertEqual((check(path).name, check(path).warnings), ("Les Rennes", []))
+        path.write_text(textwrap.dedent(GOOD), encoding="utf-8")
+        self.assertIn("NOM_EQUIPE", check(path, teams=True).warnings[0])
+        self.assertIn("PRENOM", check(path, teams=False).warnings[0])
+
     def test_starter_and_corrige_are_ok(self):
         starter = check(KIT / "mon_code" / "ma_strategie.py", [1])
         self.assertTrue(starter.ok)

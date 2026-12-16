@@ -16,7 +16,13 @@ from .rules import LEVELS, arguments, function_name, normalize_decision, paramet
 from .runner import TIMEOUT, CallOutcome, StrategyRunner
 
 FOLDER = "mon_code"
-PLACEHOLDERS = {"", "ton prénom ici", "ton prenom ici", "ton prénom", "prénom", "prenom"}
+PLACEHOLDERS = {"", "ton prénom ici", "ton prenom ici", "ton prénom", "prénom", "prenom",
+                "nom de ton équipe ici", "nom de ton equipe ici", "nom de l'équipe", "nom de l'equipe",
+                "nom d'équipe", "nom d'equipe", "ton équipe", "équipe", "equipe"}
+# Le nom affiché vient de NOM_EQUIPE (tournoi par équipes) ou de PRENOM (tournoi individuel).
+NAME_EXAMPLES = {"NOM_EQUIPE": ('Écris le nom de ton équipe en haut du fichier, '
+                                'par ex. NOM_EQUIPE = "Les Rennes Turbo".'),
+                 "PRENOM": 'Écris ton prénom en haut du fichier, par ex. PRENOM = "Alice".'}
 
 # Rues de test : la fonction est appelée sur chaque début de rue (place 1, places 1-2, ...).
 TEST_STREETS = [parse_street(s) for s in (
@@ -41,7 +47,7 @@ class Problem:
 
 @dataclass
 class Report:
-    name: str                                            # PRENOM (ou le nom du fichier)
+    name: str                                            # NOM_EQUIPE / PRENOM (ou le nom du fichier)
     problems: List[Problem] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
     levels: Sequence[int] = LEVELS                       # niveaux vérifiés
@@ -156,11 +162,12 @@ def situation(level: int, visible: List[bool], free: List[bool]) -> str:
 # ----------------------------------------------------------------------------
 
 def check(path, levels: Sequence[int] = LEVELS, try_calls: bool = True,
-          timeout: float = TIMEOUT) -> Report:
-    """Vérifie le fichier : syntaxe, PRENOM, puis pour chaque niveau la fonction niveauK.
+          timeout: float = TIMEOUT, teams: bool = True) -> Report:
+    """Vérifie le fichier : syntaxe, NOM_EQUIPE (ou PRENOM), puis pour chaque niveau la fonction niveauK.
 
     try_calls=True appelle aussi chaque fonction sur les rues de test (tester.py).
     Le tournoi utilise try_calls=False : une erreur pendant la course se verra sur la voiture.
+    teams choisit la variable demandée quand le fichier n'a ni NOM_EQUIPE ni PRENOM.
     """
     path = Path(path)
     report = Report(name=path.stem, levels=levels)
@@ -187,18 +194,18 @@ def check(path, levels: Sequence[int] = LEVELS, try_calls: bool = True,
                        else explain_exception(info))
             report.problems.append(Problem(message, line=info.line, code=info.code))
             return report
-        _check_name(report, info.extra)
+        _check_name(report, info.extra, teams)
         for level in levels:
             if _check_signature(report, info.extra, level) and try_calls:
                 _try_calls(report, runner, level, info.extra.get("names", []))
     return report
 
 
-def _check_name(report: Report, info: Dict):
-    value = info.get("prenom") or {}
-    if not info.get("has_prenom") or value.get("type") != "str" \
-            or value.get("text", "").strip().lower() in PLACEHOLDERS:
-        report.warnings.append('Écris ton prénom en haut du fichier, par ex. PRENOM = "Alice".')
+def _check_name(report: Report, info: Dict, teams: bool = True):
+    variable = info.get("name_variable") or ("NOM_EQUIPE" if teams else "PRENOM")
+    value = info.get("name_value") or {}
+    if value.get("type") != "str" or value.get("text", "").strip().lower() in PLACEHOLDERS:
+        report.warnings.append(NAME_EXAMPLES[variable])
     else:
         report.name = " ".join(value["text"].split())[:20]
 
