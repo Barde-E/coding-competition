@@ -15,7 +15,7 @@ from .runner import StrategyRunner
 # L = place libre, . = place occupée
 DEMO_STREETS = {
     1: [                                   # niveau 1 : en général 3 places libres sur 10
-        "..L....L.L..L...L.L.",
+        "..L...LL.L..L...L.L.",
         ".L..L.L.......L....L",
         "L.L..L.L..L.........",
     ],
