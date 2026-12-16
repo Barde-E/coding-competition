@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!--
+  ÉNONCÉ ÉLÈVE — « Ça passe ou ça gare », spécial Noël
+  - Aperçu : ouvrez ce fichier dans Chrome.   PDF : python3 enonce/construire_pdf.py
+  - Mise en forme : enonce.css ; illustrations : images/ (dessiner_images.py, puis construire_pdf.py
+    qui les convertit en PNG).
+  Les chiffres (20 places, 3 sur 10…) doivent correspondre à CONFIG_TOURNOI.py.
+  Énoncé écrit pour un tournoi par équipes (EQUIPES = True, variable NOM_EQUIPE).
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ça passe ou ça gare — Spécial Noël</title>
+<link rel="stylesheet" href="enonce.css">
+<script src="coloration.js" defer></script>
+</head>
+<body>
+
+<!-- ============================== L'HISTOIRE ============================== -->
+<section class="intro">
+  <img class="couverture" src="images/couverture.png" alt="Ça passe ou ça gare : une voiture fonce vers la place libre, devant le Grand Bazar">
+
+  <p class="chapeau"><strong>24 décembre, 17 h 12.</strong> Ce soir, toute la famille débarque : Mamie Huguette,
+  les cousins, l'oncle Gérard et même la tante Simone. Petit détail : ton équipe n'a acheté
+  aucun cadeau. Un seul magasin est encore ouvert, le Grand Bazar, tout au bout
+  d'une rue à sens unique… et il ferme dans 48 minutes.</p>
+  <p class="chapeau">Plus tu te parques près de l'entrée, plus il te reste de temps pour remplir ton caddie.
+  Le but est donc simple : <strong>te parquer le plus loin possible dans la rue</strong>. Seul souci : tes mains
+  sont prises (l'une tient un chocolat chaud, l'autre la liste de cadeaux, longue de trois mètres).
+  Heureusement, ta voiture a un <strong>pilote automatique</strong>. C'est toi qui vas le programmer :
+  ta voiture suivra ta stratégie à la lettre.</p>
+
+  <h2>Comment ça marche</h2>
+  <ul>
+    <li>Les places sont numérotées <strong>1, 2, 3…</strong> jusqu'au bout de la rue, devant le Bazar.</li>
+    <li>À chaque place, ta voiture choisit : <code>"PARK"</code> (elle se parque) ou <code>"CONTINUE"</code>
+      (elle avance d'une place). Jamais de marche arrière ! Une place dépassée est perdue.</li>
+    <li>Se parquer à la place 2 rapporte <strong>2 cadeaux</strong>, à la place 5, <strong>5 cadeaux</strong>,
+      etc. Mais tenter de se parquer sur une place occupée (accident) ou un programme qui plante : 0 cadeau.</li>
+  </ul>
+  <p class="attention"><strong>Attention :</strong> si tu arrives au bout de la rue sans t'être parqué, tu rentres
+  dans le mur du Bazar et tu ne peux acheter <strong>aucun cadeau</strong>. Chaque année, l'oncle Gérard vise la
+  toute dernière place « parce que c'est la plus près », et chaque année il finit dans le mur (puis offre des
+  chaussettes de la station-service). La tante Simone, elle, se parque à la toute première place libre et marche
+  deux kilomètres dans la neige : elle arrive pile quand le Bazar ferme, et finit par t'offrir un porte clé qu'elle
+  a trouvé à la caisse... À toi de trouver mieux !</p>
+
+  <h2>Ta stratégie</h2>
+  <p>Tu vas implémenter ta meilleure stratégie dans le fichier <code>ma_strategie.py</code> (qui se trouve dans le
+  dossier <code>mon_code/</code>), et écrire le nom de ton équipe dans la variable <code>NOM_EQUIPE</code>.</p>
+  <p>Le fichier contient 4 fonctions, une par niveau. Pour chaque niveau, tu vas devoir remplir la
+  fonction correspondante : elle doit toujours renvoyer soit <code>"PARK"</code>, soit <code>"CONTINUE"</code>.
+  Ta fonction est appelée chaque fois que la voiture avance d'une place.</p>
+
+  <div class="bloc">
+  <p>Pour prendre la meilleure décision, utilise les arguments que la fonction reçoit :</p>
+  <ul>
+    <li><code>places_visibles</code> : les places vues jusqu'ici (<code>True</code> = libre,
+      <code>False</code> = occupée). La dernière est celle devant laquelle tu te trouves.</li>
+    <li><code>longueur_rue</code> : le nombre de places de la rue.</li>
+  </ul>
+  <figure><img src="images/places_visibles.png" alt="Devant la place 5 : places_visibles = [False, True, False, False, True]"></figure>
+  </div>
+
+  <p>Pour vérifier que tout fonctionne, ouvre le fichier <code>tester.py</code> et lance le programme (utilise ►
+  en haut à droite, ou écris <code>python3 tester.py</code> dans le terminal). Il vérifie ton code, et permet de tester tes stratégies des
+  niveaux 1 et 2.</p>
+
+  <div class="bloc">
+  <h2>C'est parti !</h2>
+  <p>Quand ta stratégie est prête (ou que le temps est écoulé), rends ton fichier <code>ma_strategie.py</code> sur Moodle.</p>
+  <p>La compétition se déroulera en live, au projecteur : ta voiture et celles de toutes les autres
+  équipes prendront la route, et chaque niveau se jouera sur plusieurs
+  rues différentes. On compte les cadeaux 🎁 récoltés par chaque équipe, et ils s'additionnent jusqu'au
+  podium final.</p>
+  </div>
+</section>
+
+<!-- ============================== NIVEAU 1 ============================== -->
+<section class="niveau premier">
+  <h1><span class="num">Niveau 1</span> Rue des Sapins</h1>
+  <p class="histoire">Pour l'instant, tout est calme. La radio diffuse le bulletin trafic de Lutin FM : le Père Noël
+  est coincé dans un bouchon à l'entrée de Lausanne, et le reste de la ville est étonnamment désert.</p>
+  <p>Tu es seul·e dans la rue. À la radio, tu entends : « <em>en moyenne, <strong>3 places sur 10 sont libres</strong> dans cette rue</em> ».
+  En d'autres mots, chaque place est libre avec une probabilité de 30 %.</p>
+  <pre><code>def niveau1(places_visibles, longueur_rue):</code></pre>
+</section>
+
+<!-- ============================== NIVEAU 2 ============================== -->
+<section class="niveau">
+  <h1><span class="num">Niveau 2</span> Tempête de neige</h1>
+  <p class="histoire">Soudain, une tempête de neige se lève. Un renne affamé, qui s'est échappé du traîneau, confond l'antenne de ta voiture avec
+  une carotte, et la croque d'un coup. Plus de radio. À quoi ressemble la rue ? Tu en as aucune idée.</p>
+  <p>Chaque rue a maintenant <strong>sa propre proportion</strong> de places libres, impossible de savoir à l'avance. Tu sais simplement qu'en
+  moyenne, il y aura <strong>entre 2 et 9 places libres sur 10</strong>.</p>
+  <pre><code>def niveau2(places_visibles, longueur_rue):</code></pre>
+</section>
+
+<!-- ============================== NIVEAU 3 ============================== -->
+<section class="niveau">
+  <h1><span class="num">Niveau 3</span> La cohue du 24</h1>
+  <p class="histoire">Mauvaise nouvelle : ton équipe n'est pas la seule à avoir oublié ses cadeaux. Toutes les autres
+  débarquent en même temps, en klaxonnant « Vive le vent » (et ça sonne très faux). Bonne nouvelle : la commune vient d'installer un
+  panneau lumineux à l'entrée de la rue, payé avec les sapins invendus de l'an dernier.</p>
+  <p>Toutes les équipes entrent ensemble dans la <strong>même rue</strong> et avancent côte à côte.
+  Le panneau affiche le <strong>nombre exact de places libres</strong> de la rue : c'est
+  <code>places_libres</code>. Le nombre de voitures roulant ensemble sera indiqué avant de commencer à implémenter ce niveau.</p>
+  <p>Si plusieurs voitures veulent la même place : <strong>tirage au sort</strong>. Une se parque, les autres
+  continuent.</p>
+  <pre><code>def niveau3(places_visibles, longueur_rue, places_libres):</code></pre>
+</section>
+
+<!-- ============================== NIVEAU 4 ============================== -->
+<section class="niveau">
+  <h1><span class="num">Niveau 4</span> Les plombs ont sauté</h1>
+  <p class="histoire">L'oncle Gérard a branché 400 mètres de guirlandes clignotantes sur le panneau « pour faire plus
+  festif ». Les plombs sautent, le panneau s'éteint (et le lutin électricien ne passera que le 2 janvier). Par chance,
+  le renne a recraché l'antenne : la radio est de retour.</p>
+  <p>À la radio, tu entends cette fois : « <em>en moyenne, <strong>6 places libres sur 10</strong></em> ». Plus de panneau : ta fonction ne
+  reçoit plus <code>places_libres</code>. Même <strong>rue partagée</strong>, même tirage au sort.</p>
+  <pre><code>def niveau4(places_visibles, longueur_rue):</code></pre>
+</section>
+
+<p class="fin">Joyeux Noël, et que la meilleure stratégie gagne ! 🎄</p>
+
+</body>
+</html>

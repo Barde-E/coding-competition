@@ -35,6 +35,7 @@ et la graine (même graine = mêmes rues et mêmes tirages).
 **Par équipes ou individuel.** Avec `EQUIPES = True`, chaque fichier donne le nom de l'équipe dans
 `NOM_EQUIPE = "..."` ; avec `EQUIPES = False`, le prénom de l'élève dans `PRENOM = "..."`.
 `creer_kit_eleve.py` adapte le fichier de départ, et le tournoi accepte les deux variables.
+L'énoncé PDF parle d'équipes : adaptez-le si vous jouez en individuel.
 
 Les valeurs que connaissent les élèves doivent être les mêmes dans la config, dans l'énoncé PDF, dans le
 corrigé (`corrige/strategie_corrige.py`) et dans les rues de démo (`kit_eleve/parking_challenge_eleve/parking/demo.py`).
@@ -131,6 +132,7 @@ corrige/               corrigé commenté
 soumissions/niveauK/   fichiers rendus par les élèves
 soumissions_exemple/   élèves fictifs, dont certains avec des bugs exprès
 images/                images pour un mail ou un site (PNG, et SVG modifiables)
+enonce/                énoncé élève (HTML -> PDF) et ses illustrations
 kit_eleve/parking_challenge_eleve/
   tester.py            vérification + démo (élève)
   mon_code/            fichier de départ ma_strategie.py
@@ -148,3 +150,6 @@ isolation suffit pour une classe, pas contre du code malveillant.
 Ce défi a été préparé pour un tournoi de Noël. Avec `NEIGE = True`, la neige tombe en fond, le mur au
 bout de la rue devient le Grand Bazar et les points s'affichent en cadeaux 🎁. Pour une autre occasion,
 changez `TITRE` et mettez `NEIGE = False` dans `CONFIG_TOURNOI.py`.
+
+L'énoncé élève se modifie dans `enonce/enonce.html` (illustrations : `enonce/dessiner_images.py`) ;
+`python3 enonce/construire_pdf.py --kit` fabrique `enonce.pdf` (avec Chrome) et le copie dans le kit.
