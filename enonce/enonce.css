@@ -29,6 +29,7 @@ body { margin: 0; font-family: var(--police); font-size: 11pt; line-height: 1.5;
 }
 
 p { margin: 0 0 .6em; }
+p, li { text-align: justify; hyphens: auto; }
 ul { margin: 0 0 .8em; padding-left: 1.3em; }
 li { margin-bottom: .25em; }
 li::marker { color: var(--rouge); }
@@ -50,7 +51,7 @@ h2::before { content: "❄ "; color: var(--bleu); font-size: 1.2em; }
 section.niveau { break-inside: avoid; margin: 0 0 7mm; line-height: 1.42; }
 section.niveau p { margin-bottom: .45em; }
 section.niveau.premier { break-before: page; }
-h1 { font-size: 19pt; font-weight: 800; line-height: 1.15; margin: 0 0 2mm; color: var(--nuit); }
+h1 { font-size: 14pt; font-weight: 800; line-height: 1.15; margin: 0 0 2mm; color: var(--nuit); }
 h1 .num { color: var(--rouge); }
 h1 .num::after { content: " · "; color: #c3c9d4; }
 .histoire { font-style: italic; color: #3d4557; }
