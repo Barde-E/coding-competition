@@ -1,7 +1,8 @@
 """Fabrique enonce.pdf à partir de enonce.html, avec Google Chrome (ou Chromium / Edge).
 
     python3 enonce/construire_pdf.py          ->  enonce/enonce.pdf
-    python3 enonce/construire_pdf.py --kit    ->  et le copie dans kit_eleve/parking_challenge_eleve/
+
+Le PDF s'envoie aux élèves à côté du zip du kit, pas dedans.
 
 Sans ce script : ouvrez enonce.html dans Chrome, Fichier > Imprimer > Enregistrer au format PDF
 (marges : par défaut ; décochez « En-têtes et pieds de page », cochez « Graphiques d'arrière-plan »).
@@ -17,7 +18,6 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-KIT = HERE.parent / "kit_eleve" / "parking_challenge_eleve"
 CHROMES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
@@ -66,9 +66,6 @@ def main():
                     f"--print-to-pdf={pdf}", (HERE / "enonce.html").as_uri()],
                    check=True, capture_output=True)
     print(f"✅ {pdf.relative_to(HERE.parent)}")
-    if "--kit" in sys.argv:
-        shutil.copy(pdf, KIT / "enonce.pdf")
-        print(f"✅ copié dans {(KIT / 'enonce.pdf').relative_to(HERE.parent)}")
 
 
 if __name__ == "__main__":

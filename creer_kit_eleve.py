@@ -2,7 +2,8 @@
 
     python creer_kit_eleve.py      ->  kit_eleve/parking_challenge_eleve.zip
 
-Pour ajouter l'énoncé, posez enonce.pdf dans kit_eleve/parking_challenge_eleve/.
+L'énoncé PDF n'est pas dans le zip : envoyez enonce/enonce.pdf à part (un PDF ouvert dans VS Code
+n'est pas lisible).
 """
 import re
 import sys
@@ -14,7 +15,7 @@ from parking.check import PLACEHOLDERS, check, find_student_file  # noqa: E402
 from parking.demo import DEMO_STREETS                  # noqa: E402
 
 ZIP = KIT.parent / f"{KIT.name}.zip"
-IGNORED = {"__pycache__", ".DS_Store"}
+IGNORED = {"__pycache__", ".DS_Store", "enonce.pdf"}   # l'énoncé est envoyé à part
 
 
 def set_name_variable(path, teams):
@@ -51,8 +52,6 @@ def warnings():
     set_name_variable(path, config["teams"])
     if check(path, [1], try_calls=False).name.lower() not in PLACEHOLDERS | {path.stem.lower()}:
         yield f"mon_code/{path.name} contient déjà un nom : est-ce bien le fichier de départ ?"
-    if not (KIT / "enonce.pdf").exists():
-        yield "Pas d'enonce.pdf dans le kit : le zip ne contient pas l'énoncé."
 
 
 def main():

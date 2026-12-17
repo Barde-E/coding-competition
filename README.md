@@ -47,13 +47,14 @@ Une voiture de plus ou de moins le jour J n'est pas grave.
 
 ### 2. Distribuer le kit élève
 
-Posez `enonce.pdf` dans `kit_eleve/parking_challenge_eleve/`, puis lancez `python3 creer_kit_eleve.py`.
-Le zip créé (`kit_eleve/parking_challenge_eleve.zip`) est ce que reçoivent les élèves :
+Lancez `python3 creer_kit_eleve.py`. Les élèves reçoivent deux fichiers :
 
-- **`enonce.pdf`** : les règles et les 4 niveaux ;
-- **`mon_code/ma_strategie.py`** : le fichier à compléter, avec `NOM_EQUIPE` (ou `PRENOM`, voir `EQUIPES` ci-dessus) et les 4 fonctions ;
-- **`tester.py`** : vérifie le fichier et montre la ligne fautive (syntaxe, plantage, réponse invalide,
-  lenteur…), puis ouvre une démo animée pour les niveaux 1 et 2.
+- **`enonce/enonce.pdf`**, envoyé à part : les règles et les 4 niveaux (il n'est pas dans le zip, car
+  un PDF ouvert dans VS Code n'est pas lisible) ;
+- **`kit_eleve/parking_challenge_eleve.zip`**, qui contient :
+  - **`mon_code/ma_strategie.py`** : le fichier à compléter, avec `NOM_EQUIPE` (ou `PRENOM`, voir `EQUIPES` ci-dessus) et les 4 fonctions ;
+  - **`tester.py`** : vérifie le fichier et montre la ligne fautive (syntaxe, plantage, réponse invalide,
+    lenteur…), puis ouvre une démo animée pour les niveaux 1 et 2.
 
 Chaque élève n'a qu'**un seul fichier**, qu'il complète et renvoie à chaque niveau.
 
@@ -152,4 +153,4 @@ bout de la rue devient le Grand Bazar et les points s'affichent en cadeaux 🎁.
 changez `TITRE` et mettez `NEIGE = False` dans `CONFIG_TOURNOI.py`.
 
 L'énoncé élève se modifie dans `enonce/enonce.html` (illustrations : `enonce/dessiner_images.py`) ;
-`python3 enonce/construire_pdf.py --kit` fabrique `enonce.pdf` (avec Chrome) et le copie dans le kit.
+`python3 enonce/construire_pdf.py` fabrique `enonce/enonce.pdf` (avec Chrome), à envoyer à côté du zip.
